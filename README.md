@@ -11,7 +11,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Microsoft%20Access-VBA-A4373A?logo=microsoftaccess&logoColor=white" alt="Access">
-  <img src="https://img.shields.io/badge/sürüm-3.5.3-6B7F2A" alt="Sürüm">
+  <img src="https://img.shields.io/badge/sürüm-3.6-6B7F2A" alt="Sürüm">
   <img src="https://img.shields.io/badge/dil-Türkçe-C9A227" alt="Türkçe">
 </p>
 
@@ -29,6 +29,19 @@
 | **Ayarlar** | **Kullanıma kapalı** |
 | ![Ayarlar](docs/ekran-goruntuleri/ayarlar.png) | ![Kilit](docs/ekran-goruntuleri/kilit.png) |
 
+## Sürüm 3.6
+
+Fabrikadan gelen istekler:
+- **Yuvarlama (para).** Yağ Teslim'de **Peşin** seçilince alınan tutar yazılabilir (ör. 3.902,40 yerine 3.900). Kasaya gerçekten alınan tutar girer; aradaki fark carisine ayrı bir **Yuvarlama Farkı** satırı olarak yazılır ve partinin borcu kapanır. Yukarı yuvarlamada (fazla alınan) fark ters yönde yazılır. Teslim ekranında, teslim fişinde ve Sıkım Ücretleri raporunda alınan tutar görünür.
+- **Yuvarlama (hakyağı).** Üretim'de hesaplanan hakyağı kilosu elle düzeltilebilir (ör. 52,2 kg yerine 52 kg). Stoğa ve müşteriye kalan yağa düzeltilen değer işler; hesaplanan değer ekranda ve stok hareketinin açıklamasında görünür.
+- **Liste araması.** Mal Kabul, Üretim ve Yağ Teslim listelerinin üstünde **Ara** kutusu: müşteri adı, parti no veya bidon no yazıldıkça liste süzülür.
+- **Bidon Sorgula** (ana menü): bidon numarası yazınca hangi müşteride, hangi partide olduğu, yağın teslim edilip edilmediği ve kime teslim edildiği görünür; çift tıklayınca parti Mal Kabul'de açılır.
+- **Üretim açıklaması.** Üretim ekranına açıklama alanı eklendi. Mal Kabul listesinde açıklama, Üretim ve Teslim listelerinde bidon sütunu görünür.
+
+Düzeltme:
+- **Stok hareketi yazılamıyordu.** VBA'nın ad eşlemesi (Türkçe I/ı) yüzünden stok tablosunun `Giris` alanı bulunamıyor, hakyağı üretimi, elle stok hareketi ve alım/satım "Item not found in this collection" hatası veriyordu. Alan adları artık metinle yazılıyor.
+
+Veri sürümü 4: `tbl_Parti`'ye `HakYagiElle_Kg`, `UretimAciklama`, `YuvarlamaFarki` alanları eklenir (program ilk açılışta yedek alıp kendisi ekler).
 ## Sürüm 3.5.3
 
 Kullanım (lisans) kontrolü sıkılaştırıldı:
@@ -76,16 +89,19 @@ Kullanım (lisans) kontrolü sıkılaştırıldı:
 - **+ Yeni** ile ekrandan çıkmadan hızlı müşteri kaydı (ad, baba adı, telefon).
 - Bidonlar aralıkla yazılabilir (`11-14 16` → 11, 12, 13, 14, 16). Başka bir partide teslim bekleyen bidon varsa uyarı verilir.
 - **A5 Mal Kabul Fişi**: önizleme, PDF veya yazıcı.
+- Listenin üstündeki **Ara** kutusu müşteri adı, parti no veya bidon no ile süzer.
 
 **Üretim**
 - Sıkım tarihi, çıkan yağ, randıman ve verim (kaç kg zeytinden 1 kg yağ).
 - Hakyağı oranı (varsayılan %12) ve 1 kg yağ fiyatı (varsayılan 200 TL) Ayarlar'dan gelir ve partiye kopyalanır. Ayarlar sonradan değişse de eski partiler etkilenmez.
 - **Sıkım Ücreti** seçildiyse ücret müşterinin carisine borç olarak yazılır. Örnek: 240 kg × %12 × 200 TL = 5.760 TL.
-- **Hakyağı** seçildiyse ücret yazılmaz; `çıkan yağ × oran` kadar yağ fabrikanın stoğuna girer.
+- **Hakyağı** seçildiyse ücret yazılmaz; çıkan yağ × oran kadar yağ fabrikanın stoğuna girer. Hesaplanan hakyağı elle düzeltilebilir (yuvarlama); düzeltilen değer stoğa işler.
+- Üretim açıklaması; listede bidonlar ve **Ara** kutusu.
 
 **Yağ Teslim**
 - Parti özeti: gelen zeytin, çıkan yağ, randıman, hakyağı, kalan net yağ, sıkım ücreti, tahsil edilen, kalan borç, cari bakiye.
-- Tahsilat: **Tahsil Edilmedi / Peşin / Kısmi**. Kısmide tutar girilir, kalanı borç olarak durur.
+- Tahsilat: **Tahsil Edilmedi / Peşin / Kısmi**. Kısmide tutar girilir, kalanı borç olarak durur. Peşinde alınan tutar yazılabilir; küsurat farkı carisine **Yuvarlama Farkı** olarak işlenir, kasaya alınan tutar girer.
+- Listede bidonlar ve **Ara** kutusu (müşteri, parti no, bidon no).
 - Yöntem **Nakit / Havale / Kart** ve kasa veya banka hesabı. Tahsilat seçilen hesaba işlenir.
 - **Teslimi Geri Al**: parti yeniden teslim bekler. Numara bu arada başka bir partiye verildiyse eski parti `105/1`, `105/2` olarak yeniden adlandırılır.
 - **A5 teslim fişi** (teslim eden / teslim alan imza alanlarıyla).
@@ -95,6 +111,9 @@ Kullanım (lisans) kontrolü sıkılaştırıldı:
 - Cari hareketler: borç / alacak / yürüyen bakiye, müşterinin bidonları.
 - Kasa ve banka hesapları ayrı bakiyelerle tutulur. Sonradan gelen bir **havale partiye bağlanabilir**; tutar partinin kalan borcundan düşer.
 - Stok: ürün bazında giriş / çıkış / kalan. Hakyağı stoğu otomatik oluşur. Satışta stok yetersizse uyarı verilir.
+
+**Bidon Sorgula**
+- Bidon no (veya müşteri adı, parti no) ile arama: müşteri, telefon, parti, kabul tarihi, durum, teslim tarihi ve teslim alan. Bu sezon / tüm sezonlar, teslim bekleyen / teslim edilen süzgeçleri.
 
 **Raporlar (A5: önizleme, PDF, yazıcı)**
 

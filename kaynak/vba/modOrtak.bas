@@ -29,7 +29,7 @@ Public Const KAYNAK_TESLIM As String = "TESLIM"
 
 ' Ürün ve geliştirici bilgileri (Hakkında ekranında gösterilir, değiştirilemez)
 Public Const URUN_ADI As String = "Zeytinyağı Üretim Otomasyonu"
-Public Const URUN_SURUM As String = "3.5.3"
+Public Const URUN_SURUM As String = "3.6"
 Public Const GELISTIRICI As String = "Ali Apaydın"
 Public Const GELISTIRICI_EPOSTA As String = "apaydin.a@gmail.com"
 Public Const GELISTIRICI_TELEFON As String = "0553 605 35 00"
@@ -440,8 +440,8 @@ Public Function StokYaz(ByVal tarih As Date, ByVal urunID As Long, ByVal musteri
     rs!partiNo = partiNo
     rs!hareketTuru = Left$(hareketTuru, 30)
     rs!aciklama = MetinVeyaNull(Left$(aciklama, 255))
-    rs!giris = giris
-    rs!cikis = cikis
+    rs.Fields("Giris").Value = giris     ' alan adı metinle: VBA ad eşlemesinden etkilenmez
+    rs.Fields("Cikis").Value = cikis
     rs!kaynakTipi = kaynakTipi
     rs!kaynakID = kaynakID
     rs!OtomatikMi = otomatik

@@ -64,10 +64,19 @@ def mal_kabul():
     f.etiket('lblListe', 'Liste', 300, 4280, 700)
     f.acilir('cmbListeFiltre', 1000, 4250, 2600, 'Üretim Bekleyenler;Teslim Bekleyenler;Bu Sezon Tümü;Tüm Sezonlar',
              sonra='=MalKabulListeFiltrele()')
-    f.etiket('lblIpucu', 'Listeden çift tıklayarak parti seçebilirsiniz.', 3800, 4290, 5500, boyut=9, renk=GRI_METIN)
-    f.liste('lstPartiler', 300, 4700, 15200, 5300, 'SELECT * FROM qry_MalKabulListe WHERE 1=0;', 15,
-            '0;900;1100;2600;2200;900;800;1000;1300;1700;1300;1100;0;0;0', ciftTik='=MalKabulListedenSec()')
+    liste_arama(f, 4250, '=MalKabulListeFiltrele()', '=MalKabulAramaTemizle()')
+    f.liste('lstPartiler', 300, 4700, 15200, 5300, 'SELECT * FROM qry_MalKabulListe WHERE 1=0;', 16,
+            '0;900;1100;2300;1600;900;800;1000;1300;1700;1300;1100;1100;0;0;0', ciftTik='=MalKabulListedenSec()')
     return f
+
+
+def liste_arama(f, t, degisince, temizle, ipucu='Müşteri adı, parti no veya bidon no  •  çift tıklayarak seçin',
+                ipucuGen=6900):
+    """Liste filtresinin yanındaki arama kutusu (Mal Kabul / Üretim / Yağ Teslim)."""
+    f.etiket('lblAra', 'Ara', 3800, t + 30, 450)
+    f.kutu('txtAra', 4250, t, 2900, degisince=degisince, sonra=degisince, kalin=True)
+    f.dugme('btnAraTemizle', 'Temizle', 7200, t, 1000, h=330, tik=temizle, stil='gri', boyut=9)
+    f.etiket('lblIpucu', ipucu, 8350, t + 40, ipucuGen, boyut=9, renk=GRI_METIN)
 
 
 # ---------------------------------------------------------------
@@ -92,12 +101,19 @@ def uretim():
     f.alan('Hakyağı Oranı (%)', 'txtOran', 5600, r[3], 2250, 2150, sonra='=UretimHesapla()', hiza=3)
     f.alan('1 kg Yağ Fiyatı (TL)', 'txtYagFiyati', 5600, r[4], 2250, 2150, sonra='=UretimHesapla()', hiza=3,
            bicim='#,##0.00')
-    f.etiket('lblFormul', 'Sıkım ücreti = çıkan yağ × oran × 1 kg yağ fiyatı', 5600, r[5] + 40, 4800, boyut=9,
+    f.alan('Açıklama', 'txtUretimAciklama', 5600, r[5], 2250, 2150)
+    f.etiket('lblFormul', 'Sıkım ücreti = çıkan yağ × oran × 1 kg yağ fiyatı', 5600, r[6] + 40, 4800, boyut=9,
              renk=GRI_METIN)
     for i, (et, ad) in enumerate([('Kızıl Su / Posa', 'txtPosa'), ('Randıman', 'txtRandiman'), ('Verim', 'txtVerim'),
-                                   ('Hakyağı', 'txtHakyagi'), ('Sıkım Ücreti', 'txtUcret'),
+                                   ('Hakyağı (kg)', 'txtHakyagi'), ('Sıkım Ücreti', 'txtUcret'),
                                    ('Müşteriye Kalan', 'txtKalanYag')]):
-        f.alan(et, ad, 10600, r[i], 1800, 3100, salt=True, kalin=ad in ('txtKalanYag', 'txtUcret'))
+        if ad == 'txtHakyagi':
+            # Elle düzeltilebilir (yuvarlama): hesaplanan değer altında yazar
+            f.alan(et, ad, 10600, r[i], 1800, 3100, kalin=True, bicim='#,##0.00 "kg"',
+                   sonra='=UretimHakyagiDegisti()')
+        else:
+            f.alan(et, ad, 10600, r[i], 1800, 3100, salt=True, kalin=ad in ('txtKalanYag', 'txtUcret'))
+    f.etiket('lblHakHesap', '', 10600, r[6] + 40, 4900, boyut=9, renk=GRI_METIN, kontrol=False)
     x, t = 300, 4400
     for ad, metin, w, tik, stil in [
         ('btnKaydet', 'Üretimi Kaydet', 2100, '=UretimKaydet()', 'yesil'),
@@ -109,9 +125,9 @@ def uretim():
         x += w + 100
     f.etiket('lblListe', 'Liste', 300, 5130, 700)
     f.acilir('cmbListeFiltre', 1000, 5100, 2600, 'Üretim Bekleyenler;Üretilenler;Bu Sezon Tümü', sonra='=UretimListeFiltrele()')
-    f.etiket('lblIpucu', 'Listeden çift tıklayarak parti seçebilirsiniz.', 3800, 5140, 5500, boyut=9, renk=GRI_METIN)
-    f.liste('lstUretim', 300, 5550, 15200, 4600, 'SELECT * FROM qry_UretimListe WHERE 1=0;', 17,
-            '0;800;1050;2200;1100;1050;1000;1000;1250;700;1000;1100;1000;1200;0;0;0', ciftTik='=UretimListedenSec()')
+    liste_arama(f, 5100, '=UretimListeFiltrele()', '=UretimAramaTemizle()')
+    f.liste('lstUretim', 300, 5550, 15200, 4600, 'SELECT * FROM qry_UretimListe WHERE 1=0;', 18,
+            '0;800;1050;1900;1100;1050;1000;1000;1250;700;1000;1100;1000;1100;1100;0;0;0', ciftTik='=UretimListedenSec()')
     return f
 
 
@@ -152,6 +168,8 @@ def teslim():
     f.etiket('lblHesap', 'Kasa / Banka', 10000, 4530, 1940)
     f.acilir('cmbHesap', 12000, 4500, 3400, 'SELECT KasaID, KasaAdi FROM tbl_Kasa WHERE 1=0;', tablo=True, sutun=2,
              genislikler='0;3500')
+    f.etiket('lblTutarIpucu', 'Peşinde alınan tutar yazılabilir (küsurat farkı cariye işlenir).',
+             10000, 4880, 5500, h=240, boyut=8, renk=GRI_METIN)
     x, t = 300, 5100
     for ad, metin, w, tik, stil in [
         ('btnKaydet', 'Teslim Kaydet', 1950, '=TeslimKaydet()', 'yesil'),
@@ -166,10 +184,11 @@ def teslim():
     f.etiket('lblListe', 'Liste', 300, 5830, 700)
     f.acilir('cmbDurumFiltre', 1000, 5800, 2600, 'Teslim Bekleyenler;Teslim Edilenler;Borcu Kalanlar;Bu Sezon Tümü',
              sonra='=TeslimListeFiltrele()')
-    f.etiket('lblIpucu', 'Listeden çift tıklayarak parti seçebilirsiniz.', 3800, 5840, 5000, boyut=9, renk=GRI_METIN)
+    liste_arama(f, 5800, '=TeslimListeFiltrele()', '=TeslimAramaTemizle()', ipucu='Müşteri, parti no veya bidon no',
+                ipucuGen=3000)
     f.etiket('lblSezon', '', 11500, 5830, 4000, kalin=True, renk=ALTIN, hiza=3, kontrol=False)
-    f.liste('lstTeslim', 300, 6250, 15200, 4100, 'SELECT * FROM qry_TeslimListe WHERE 1=0;', 17,
-            '0;800;1050;2200;1250;1000;1150;1900;1150;1100;1100;1250;0;0;0;0;0', ciftTik='=TeslimListedenSec()')
+    f.liste('lstTeslim', 300, 6250, 15200, 4100, 'SELECT * FROM qry_TeslimListe WHERE 1=0;', 18,
+            '0;800;1050;1900;1250;1000;1150;1600;1150;1100;1100;1250;1200;0;0;0;0;0', ciftTik='=TeslimListedenSec()')
     return f
 
 
@@ -219,7 +238,7 @@ def ana_menu():
          ('btnUrun', 'Ürün Kartları', 'frm_CicerUrun', 'yesil'), ('btnAlimSatim', 'Alım / Satım', 'frm_CicerAlimSatim', 'yesil'),
          ('btnRaporlar', 'Raporlar', 'frm_Raporlar', 'altin')],
         [('btnPersonel', 'Personel', 'frm_CicerPersonel', 'yesil'), ('btnKullanicilar', 'Kullanıcılar', 'frm_Kullanicilar', 'acik'),
-         ('btnAyarlar', 'Ayarlar', 'frm_Ayarlar', 'acik')]]
+         ('btnAyarlar', 'Ayarlar', 'frm_Ayarlar', 'acik'), ('btnBidon', 'Bidon Sorgula', 'frm_BidonSorgu', 'yesil')]]
     bw, bh, gap, x0, y0 = 2700, 850, 200, 350, 1850
     for i, satir in enumerate(dugmeler):
         for j, (ad, metin, form, stil) in enumerate(satir):
@@ -539,8 +558,32 @@ def cari_yonetim():
     return f
 
 
+# ---------------------------------------------------------------
+def bidon_sorgu():
+    """Bidon no (veya müşteri / parti no) ile hangi bidonun kimde olduğunu bulma ekranı."""
+    W = 15800
+    f = Form('frm_BidonSorgu', 'Bidon Sorgula', W, 10250, onload='=BidonSorguYukle()', bant='BİDON SORGULA')
+    f.bolum('lblB1', 'ARA', 300, 850, 4000)
+    f.etiket('lblSezon', '', 11500, 860, 4000, kalin=True, renk=ALTIN, hiza=3, kontrol=False)
+    f.etiket('lblAra', 'Bidon No', 300, 1280, 1000)
+    f.kutu('txtAra', 1350, 1250, 2600, h=360, degisince='=BidonSorguAra()', sonra='=BidonSorguAra()', kalin=True,
+           boyut=11)
+    f.etiket('lblKapsam', 'Sezon', 4250, 1280, 700)
+    f.acilir('cmbSezon', 4950, 1250, 2000, 'Bu Sezon;Tüm Sezonlar', sonra='=BidonSorguAra()')
+    f.etiket('lblDurum', 'Durum', 7250, 1280, 700)
+    f.acilir('cmbDurum', 8000, 1250, 2600, 'Tümü;Teslim Bekleyenler;Teslim Edilenler', sonra='=BidonSorguAra()')
+    f.dugme('btnTemizle', 'Temizle', 10900, 1210, 1400, h=420, tik='=BidonSorguTemizle()', stil='gri', boyut=10)
+    f.dugme('btnKapat', 'Kapat', 14000, 1210, 1500, h=420, tik='=AktifFormuKapat()', stil='gri', boyut=10)
+    f.etiket('lblIpucu', 'Bidon numarasını yazın (ör. 125). Müşteri adı veya parti no ile de arayabilirsiniz. '
+             'Satıra çift tıklayınca parti Mal Kabul ekranında açılır.', 300, 1750, 15200, boyut=9, renk=GRI_METIN,
+             kontrol=False)
+    f.etiket('lblSonuc', '', 300, 2100, 15200, kalin=True, kontrol=False)
+    f.liste('lstBidon', 300, 2500, 15200, 7500, 'SELECT * FROM qry_BidonSorgu WHERE 1=0;', 14,
+            '0;0;1100;2800;1500;1000;1300;1100;2400;1300;2600;0;0;0', ciftTik='=BidonSorguSec()')
+    return f
+
 if __name__ == '__main__':
     for fn in (mal_kabul, uretim, teslim, hizli_cari, ana_menu, ayarlar, kasa, cikis, yedek, geri_yukle,
-               kapanis, kilit, guncelleme_bilgi, cari_yonetim):
+               kapanis, kilit, guncelleme_bilgi, cari_yonetim, bidon_sorgu):
         frm = fn()
         print(frm.yaz(HEDEF))

@@ -15,7 +15,7 @@ Begin Form
     GridY =10
     Width =15800
     DatasheetFontHeight =11
-    ItemSuffix =62
+    ItemSuffix =65
     DatasheetGridlinesColor =15132391
     Caption ="Mal Kabul"
     DatasheetFontName ="Calibri"
@@ -585,7 +585,7 @@ Begin Form
                     LayoutCachedTop =45
                     LayoutCachedWidth =720
                     LayoutCachedHeight =605
-                    TabIndex =28
+                    TabIndex =30
                 End
                 Begin Label
                     OverlapFlags =85
@@ -1520,13 +1520,78 @@ Begin Form
                 Begin Label
                     OverlapFlags =85
                     Left =3800
+                    Top =4280
+                    Width =450
+                    Height =300
+                    FontSize =10
+                    ForeColor =1520430
+                    Name ="lblAra"
+                    Caption ="Ara"
+                    FontName ="Segoe UI"
+                    ThemeFontIndex =-1
+                    ForeThemeColorIndex =-1
+                End
+                Begin TextBox
+                    OverlapFlags =85
+                    IMESentenceMode =3
+                    Left =4250
+                    Top =4250
+                    Width =2900
+                    Height =330
+                    FontSize =10
+                    FontWeight =700
+                    BorderColor =8435888
+                    ForeColor =1520430
+                    Name ="txtAra"
+                    AfterUpdate ="=MalKabulListeFiltrele()"
+                    OnChange ="=MalKabulListeFiltrele()"
+                    FontName ="Segoe UI"
+                    BackThemeColorIndex =-1
+                    BorderThemeColorIndex =-1
+                    ThemeFontIndex =-1
+                    ForeThemeColorIndex =-1
+                    TabIndex =27
+                End
+                Begin CommandButton
+                    OverlapFlags =85
+                    Left =7200
+                    Top =4250
+                    Width =1000
+                    Height =330
+                    FontSize =9
+                    FontWeight =700
+                    ForeColor =16777215
+                    Name ="btnAraTemizle"
+                    Caption ="Temizle"
+                    OnClick ="=MalKabulAramaTemizle()"
+                    FontName ="Segoe UI"
+                    ForeThemeColorIndex =-1
+                    Gradient =0
+                    BackColor =6058096
+                    BackThemeColorIndex =-1
+                    BorderColor =4741722
+                    BorderThemeColorIndex =-1
+                    ThemeFontIndex =-1
+                    HoverColor =7506056
+                    HoverThemeColorIndex =-1
+                    PressedColor =4741722
+                    PressedThemeColorIndex =-1
+                    HoverForeColor =16777215
+                    HoverForeThemeColorIndex =-1
+                    PressedForeColor =16777215
+                    PressedForeThemeColorIndex =-1
+                    TabIndex =28
+                End
+                Begin Label
+                    OverlapFlags =85
+                    Left =8350
                     Top =4290
-                    Width =5500
+                    Width =6900
                     Height =300
                     FontSize =9
                     ForeColor =6584440
                     Name ="lblIpucu"
-                    Caption ="Listeden çift tıklayarak parti seçebilirsiniz."
+                    Caption ="Müşteri adı, parti no veya bidon no  •  çift tıklayarak seçin"
                     FontName ="Segoe UI"
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
@@ -1535,7 +1600,7 @@ Begin Form
                     ColumnHeads = NotDefault
                     OverlapFlags =85
                     IMESentenceMode =3
-                    ColumnCount =15
+                    ColumnCount =16
                     Left =300
                     Top =4700
                     Width =15200
@@ -1546,14 +1611,14 @@ Begin Form
                     Name ="lstPartiler"
                     RowSourceType ="Table/Query"
                     RowSource ="SELECT * FROM qry_MalKabulListe WHERE 1=0;"
-                    ColumnWidths ="0;900;1100;2600;2200;900;800;1000;1300;1700;1300;1100;0;0;0"
+                    ColumnWidths ="0;900;1100;2300;1600;900;800;1000;1300;1700;1300;1100;1100;0;0;0"
                     OnDblClick ="=MalKabulListedenSec()"
                     FontName ="Segoe UI"
                     ThemeFontIndex =-1
                     BackThemeColorIndex =-1
                     BorderThemeColorIndex =-1
                     ForeThemeColorIndex =-1
-                    TabIndex =27
+                    TabIndex =29
                 End
             End
         End

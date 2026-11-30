@@ -15,7 +15,7 @@ Begin Form
     GridY =10
     Width =15000
     DatasheetFontHeight =11
-    ItemSuffix =34
+    ItemSuffix =35
     DatasheetGridlinesColor =15132391
     Caption ="Ana Menü"
     DatasheetFontName ="Calibri"
@@ -1451,7 +1451,7 @@ Begin Form
                     LayoutCachedTop =150
                     LayoutCachedWidth =1550
                     LayoutCachedHeight =1350
-                    TabIndex =17
+                    TabIndex =18
                 End
                 Begin TextBox
                     Enabled = NotDefault
@@ -1912,6 +1912,36 @@ Begin Form
                     PressedForeThemeColorIndex =-1
                     TabIndex =13
                 End
+                Begin CommandButton
+                    OverlapFlags =85
+                    Left =9050
+                    Top =3850
+                    Width =2700
+                    Height =850
+                    FontSize =12
+                    FontWeight =700
+                    ForeColor =16777215
+                    Name ="btnBidon"
+                    Caption ="Bidon Sorgula"
+                    OnClick ="=MenuAc(\"frm_BidonSorgu\")"
+                    FontName ="Segoe UI"
+                    ForeThemeColorIndex =-1
+                    Gradient =0
+                    BackColor =2785131
+                    BackThemeColorIndex =-1
+                    BorderColor =1990736
+                    BorderThemeColorIndex =-1
+                    ThemeFontIndex =-1
+                    HoverColor =3446400
+                    HoverThemeColorIndex =-1
+                    PressedColor =1990736
+                    PressedThemeColorIndex =-1
+                    HoverForeColor =16777215
+                    HoverForeThemeColorIndex =-1
+                    PressedForeColor =16777215
+                    PressedForeThemeColorIndex =-1
+                    TabIndex =14
+                End
                 Begin Label
                     OverlapFlags =85
                     Left =450
@@ -1969,7 +1999,7 @@ Begin Form
                     HoverForeThemeColorIndex =-1
                     PressedForeColor =2050619
                     PressedForeThemeColorIndex =-1
-                    TabIndex =14
+                    TabIndex =15
                 End
                 Begin CommandButton
                     OverlapFlags =85
@@ -1999,7 +2029,7 @@ Begin Form
                     HoverForeThemeColorIndex =-1
                     PressedForeColor =16777215
                     PressedForeThemeColorIndex =-1
-                    TabIndex =15
+                    TabIndex =16
                 End
                 Begin CommandButton
                     OverlapFlags =85
@@ -2029,7 +2059,7 @@ Begin Form
                     HoverForeThemeColorIndex =-1
                     PressedForeColor =16777215
                     PressedForeThemeColorIndex =-1
-                    TabIndex =16
+                    TabIndex =17
                 End
             End
         End

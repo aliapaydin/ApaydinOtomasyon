@@ -49,7 +49,7 @@
   <img src="../../Gorseller/apaydin_logo.png" alt="Logo">
   <h1>APAYDIN OTOMASYON</h1>
   <div class="alt">Zeytinyağı Üretim Otomasyonu</div>
-  <div class="tur">Tanıtım, Kurulum ve Kullanım Kılavuzu<br>Sürüm 3.5.3</div>
+  <div class="tur">Tanıtım, Kurulum ve Kullanım Kılavuzu<br>Sürüm 3.6</div>
   <div class="imza">Yazılım: Ali Apaydın</div>
 </div>
 
@@ -83,7 +83,7 @@
   <div class="moduller">
     <div class="modul"><b>Mal Kabul</b><br>Parti no, müşteri, brüt – dara = net kg, bidon numaraları, ödeme tipi (sıkım ücreti / hakyağı), A5 fiş.</div>
     <div class="modul"><b>Üretim</b><br>Çıkan yağ, randıman, verim; sıkım ücreti cariye borç yazılır, hakyağı stoğa girer.</div>
-    <div class="modul"><b>Yağ Teslim</b><br>Parti özeti, peşin / kısmi tahsilat, nakit / havale / kart, A5 teslim fişi.</div>
+    <div class="modul"><b>Yağ Teslim</b><br>Parti özeti, peşin / kısmi tahsilat, yuvarlama, nakit / havale / kart, A5 teslim fişi.</div>
     <div class="modul"><b>Müşteriler ve Cari</b><br>Müşteri kartı, borç / alacak, yürüyen bakiye, müşterinin bidonları.</div>
     <div class="modul"><b>Kasa / Banka</b><br>Ayrı bakiyeli kasa ve banka hesapları, partiye bağlanan havaleler.</div>
     <div class="modul"><b>Stok, Alım / Satım</b><br>Ürün kartları, giriş / çıkış / kalan, satışta stok kontrolü.</div>
@@ -127,7 +127,7 @@
 <!-- 3 KURULUM -->
 <div class="bolum">
   <h2>3. Kurulum</h2>
-  <p>Kurulum paketi: <code>ApaydinOtomasyon_Kurulum_3.5.3.zip</code></p>
+  <p>Kurulum paketi: <code>ApaydinOtomasyon_Kurulum_3.6.zip</code></p>
   <ol>
     <li>Zip dosyasını flaştan masaüstüne kopyalayın.</li>
     <li>Zip dosyasına sağ tıklayın → <b>Tümünü ayıkla</b> → <b>Ayıkla</b>.<br>
@@ -208,6 +208,7 @@
     <li><b>Bidonlar</b>: <code>11, 12, 13</code> ya da aralıkla <code>11-14 16</code>. Başka partide bekleyen bidon varsa uyarı verilir.</li>
     <li><b>Kaydet</b>, sonra gerekirse <b>Fiş Yazdır</b> (A5).</li>
   </ol>
+  <div class="kutu"><b>Ara</b> kutusu (listenin üstünde): müşteri adı, parti no veya bidon no yazdıkça liste süzülür. Aynı kutu Üretim ve Yağ Teslim ekranlarında da vardır.</div>
   <div class="resim"><img src="../ekran-goruntuleri/mal-kabul.png" alt=""><div class="yazi">Mal Kabul</div></div>
 </div>
 
@@ -219,6 +220,8 @@
     <li><b>Sıkım Ücreti</b> seçilmişse ücret müşterinin carisine borç yazılır:<br>
         <code>çıkan yağ × hakyağı oranı × 1 kg yağ fiyatı</code> (ör. 240 kg × %12 × 200 TL = 5.760 TL).</li>
     <li><b>Hakyağı</b> seçilmişse ücret yazılmaz; <code>çıkan yağ × oran</code> kadar yağ fabrika stoğuna girer.</li>
+    <li><b>Yuvarlama:</b> hesaplanan hakyağı kilosu (ör. 52,2 kg) <b>Hakyağı (kg)</b> kutusunda elle düzeltilebilir (ör. 52 kg). Stoğa ve müşteriye kalan yağa düzeltilen değer işler; hesaplanan değer kutunun altında görünür.</li>
+    <li>Gerekirse <b>Açıklama</b> yazın.</li>
   </ol>
   <div class="kutu">Oran ve fiyat kayıt anında partiye kopyalanır; Ayarlar sonradan değişse de eski partiler etkilenmez.</div>
   <div class="resim"><img src="../ekran-goruntuleri/uretim.png" alt=""><div class="yazi">Üretim</div></div>
@@ -229,6 +232,7 @@
   <ol>
     <li>Partiyi seçin; özet görünür: gelen zeytin, çıkan yağ, hakyağı, kalan net yağ, ücret, tahsil edilen, kalan borç.</li>
     <li><b>Tahsilat</b>: Tahsil Edilmedi / Peşin / Kısmi (kısmide tutarı yazın; kalanı borç olarak durur).</li>
+    <li><b>Yuvarlama:</b> Peşinde <b>Tutar</b> kutusuna gerçekten alınan parayı yazın (ör. 3.902,40 yerine 3.900). Kasaya alınan tutar girer, aradaki fark müşterinin carisine <i>Yuvarlama Farkı</i> olarak yazılır ve parti borcu kapanır. Kalanı sonra ödenecekse <b>Kısmi</b> seçin.</li>
     <li><b>Yöntem</b>: Nakit / Havale / Kart ve işlenecek kasa veya banka hesabı.</li>
     <li>Teslim alan kişiyi yazıp <b>Kaydet</b>; <b>A5 teslim fişi</b> imza alanlarıyla basılır.</li>
   </ol>
@@ -246,6 +250,7 @@
     <li><b>Ürün Kartları ve Stok Hareketleri</b>: ürün bazında giriş / çıkış / kalan. Hakyağı stoğu otomatik oluşur.</li>
     <li><b>Alım / Satım</b>: yağ ve ürün alım-satımı; stok yetersizse uyarı verilir.</li>
     <li><b>Personel</b>: çalışan bilgileri.</li>
+    <li><b>Bidon Sorgula</b> (ana menü): bidon numarasını yazın; hangi müşteride, hangi partide olduğu, yağın teslim edilip edilmediği ve kime teslim edildiği görünür. Müşteri adı veya parti no ile de aranır; satıra çift tıklayınca parti Mal Kabul'de açılır.</li>
   </ul>
   <div class="resim"><img src="../ekran-goruntuleri/kasa.png" alt=""><div class="yazi">Kasa / Banka</div></div>
 </div>

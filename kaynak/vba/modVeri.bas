@@ -16,7 +16,7 @@ Option Explicit
 ' Her yükseltmeden önce veri dosyasının yedeği Yedek klasörüne alınır.
 ' =============================================================
 
-Public Const VERI_SURUM As Long = 3
+Public Const VERI_SURUM As Long = 4
 Public Const VERI_DOSYA_ADI As String = "ApaydinVeri.accdb"
 
 ' Bağlı tabloların gösterdiği veri dosyası
@@ -221,6 +221,7 @@ Public Function VeriGuncelle() As Boolean
     Set vdb = DBEngine.OpenDatabase(yol)
 
     If surum < 2 Then Surum2 vdb
+    If surum < 4 Then Surum4 vdb
 
     vdb.Close
     Set vdb = Nothing
@@ -306,6 +307,14 @@ Private Sub Surum2(ByVal vdb As DAO.Database)
     IndeksEkle vdb, "tbl_StokHareket", "IX_Stok_Kaynak", "KaynakTipi, KaynakID"
     IndeksEkle vdb, "tbl_KasaHareket", "IX_Kasa_KasaTarih", "KasaID, Tarih"
     IndeksEkle vdb, "tbl_PartiBidon", "IX_Bidon_No", "BidonNo"
+End Sub
+
+' Sürüm 4: elle düzeltilen hakyağı, üretim açıklaması ve teslimdeki
+' tahsilat yuvarlama farkı (hesaplanan borç - alınan tutar)
+Private Sub Surum4(ByVal vdb As DAO.Database)
+    AlanEkle vdb, "tbl_Parti", "HakYagiElle_Kg", "DOUBLE"
+    AlanEkle vdb, "tbl_Parti", "UretimAciklama", "TEXT(255)"
+    AlanEkle vdb, "tbl_Parti", "YuvarlamaFarki", "CURRENCY"
 End Sub
 
 ' Yapı değiştikten sonra (tablolar yeniden bağlıyken) verileri düzenler
