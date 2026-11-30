@@ -354,6 +354,7 @@ Option Explicit
 ' Gizli form: Access penceresi X ile kapatilirken cikis sorusunu gosterir (bkz. modYedek)
 ' Program gorunumunde ayni zamanlayici Access penceresinin boyutunu izler ve
 ' pencere kucultulup buyutuldugunde acik ekranlari ortalar (bkz. modGiris.PencereIzle)
+' ve saatte bir kullanim (lisans) kontrolunu tekrarlar (bkz. modLisans.LisansSureliDenetim)
 Private CikisBekliyor As Boolean
 
 Private Sub Form_Unload(Cancel As Integer)
@@ -372,6 +373,7 @@ Private Sub Form_Timer()
         Me.TimerInterval = PencereIzlemeAraligi()
     Else
         PencereIzle
+        LisansSureliDenetim
     End If
 End Sub
 """
