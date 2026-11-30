@@ -4,9 +4,11 @@ Option Explicit
 ' =============================================================
 ' OTOMATİK GÜNCELLEME   (form: frm_GuncellemeBilgi)
 ' -------------------------------------------------------------
-' Program her açılışta gizli app_licenses deposundaki
-' apaydin_otomasyon/surum.txt bildirimini okur (lisans dosyasıyla
-' aynı okuma anahtarı):
+' Program her açılışta apaydin_otomasyon/surum.txt bildirimini okur;
+' lisans dosyasıyla aynı yoldan (modLisans.GizliDosyaOku): önce açık
+' app_durum deposundan anahtarsız, geçiş döneminde eski app_licenses
+' deposundan. Sahte sürüm kurulamaz: indirilen zip, bu dosyadaki
+' SHA-256 ile doğrulanır ve dosyayı yalnızca depo sahibi değiştirebilir.
 '
 '   SURUM / ADRES / SHA256 / ZORUNLU / NOTLAR          herkese açık sürüm
 '   ADRES_ACCDB / SHA256_ACCDB                          32 bit Access için .accdb

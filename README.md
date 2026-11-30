@@ -11,7 +11,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Microsoft%20Access-VBA-A4373A?logo=microsoftaccess&logoColor=white" alt="Access">
-  <img src="https://img.shields.io/badge/sürüm-3.3-6B7F2A" alt="Sürüm">
+  <img src="https://img.shields.io/badge/sürüm-3.5-6B7F2A" alt="Sürüm">
   <img src="https://img.shields.io/badge/dil-Türkçe-C9A227" alt="Türkçe">
 </p>
 
@@ -29,7 +29,13 @@
 | **Ayarlar** | **Kullanıma kapalı** |
 | ![Ayarlar](docs/ekran-goruntuleri/ayarlar.png) | ![Kilit](docs/ekran-goruntuleri/kilit.png) |
 
-## Sürüm 3.4 (deneme)
+## Sürüm 3.5
+
+- **Lisans ve güncelleme dosyaları artık anahtarsız okunur.** `lisans.txt` ve `surum.txt` herkese açık `aliapaydin/app_durum` deposuna taşındı; programın içinde GitHub erişim anahtarı taşımasına gerek kalmadı.
+- Geçiş dönemi: dosya açık depoda bulunamazsa eski gizli `app_licenses` deposundan eski anahtarla okunur. Tüm kurulumlar 3.5'e geçince eski anahtar GitHub'da iptal edilir; sonraki sürümde eski yol koddan tamamen kaldırılır.
+- İnternet yoksa açılış uzamaz: ilk adresten yanıt gelmezse diğer adresler denenmez.
+
+## Sürüm 3.4
 
 - **Cari İşlem Yönetimi** (Ayarlar > Yönetici Araçları, yalnızca yönetici): cariler aranır, seçilen carinin cari hareketleri, partileri, kasa / banka, alım / satım ve stok kayıtları tek ekranda görülür.
 - **Cariyi Tümüyle Sil**: cari ve ona bağlı her kayıt (partiler, bidonlar, cari / kasa / stok hareketleri, alım / satım) silinir. Kasa / banka bakiyelerine ve stoklara etkisi önceden gösterilir; carinin adı ve yönetici şifresiyle onaylanır. Silmeden önce `Yedek` klasörüne otomatik yedek alınır; silme sonrası veri dosyası sıkıştırılır ve program yeniden başlar, silinen kayıtların izi veri dosyasında kalmaz.
@@ -108,7 +114,7 @@ Her raporda sezon seçilebilir; tarih aralığı ve sezon rapor başlığında g
 - **Çıkışta soru**: program kapatılırken (Çıkış düğmesi ya da pencerenin X'i) **Evet, Çık / Yedek Alıp Kapat / Hayır** sorulur. Yedek Alıp Kapat yedek ekranını açar, yedek alınınca program kapanır. Son yedeğin tarihi de bu ekranda görünür.
 
 **Kullanım kontrolü (lisans)**
-- Program her açılışta ve oturum kapatılıp giriş ekranına dönüldüğünde gizli `aliapaydin/app_licenses` deposundaki `apaydin_otomasyon/lisans.txt` dosyasını, yalnızca o depoyu okuyabilen bir erişim anahtarıyla okur.
+- Program her açılışta ve oturum kapatılıp giriş ekranına dönüldüğünde herkese açık `aliapaydin/app_durum` deposundaki `apaydin_otomasyon/lisans.txt` dosyasını anahtarsız okur. Dosyayı herkes okuyabilir ama yalnızca depo sahibi değiştirebilir; bu yüzden dosyaya müşteri adı veya not yazılmaz, yalnızca kurulum kodları yazılır.
 - Her kurulumun ilk açılışta üretilen bir **lisans kodu** vardır (ör. `AO-7K3M9P`); Ayarlar → Kullanım Durumu'nda ve kilit ekranında görünür.
 - Dosyada `HERKES = kapali` yazılırsa tüm kurulumlar, `AO-7K3M9P = kapali` yazılırsa yalnızca o kurulum kapanır. Kapalı programda yalnızca uyarı, iletişim bilgisi, **Tekrar Dene**, **Yedek Al** ve **Çıkış** görünür; müşteri kendi verisinin yedeğini her zaman alabilir.
 - İnternet yoksa son bilinen durum geçerlidir (kapatılmış bir kurulum internet kesilince açılmaz). 7 gün boyunca hiç kontrol yapılamazsa giriş durdurulur.
@@ -170,7 +176,9 @@ ApaydinOtomasyon/
 
 ### Programı kapatma / açma (lisans.txt)
 
-Gizli `app_licenses` deposunda `apaydin_otomasyon/lisans.txt` dosyasını açıp kalem simgesiyle düzenleyin ve kaydedin. Değişiklik genellikle 1 dakika içinde geçerli olur; program bir sonraki açılışta ya da kilit ekranındaki **Tekrar Dene** ile yeni durumu okur.
+Açık `app_durum` deposunda `apaydin_otomasyon/lisans.txt` dosyasını açıp kalem simgesiyle düzenleyin ve kaydedin. Değişiklik genellikle 1 dakika içinde geçerli olur; program bir sonraki açılışta ya da kilit ekranındaki **Tekrar Dene** ile yeni durumu okur.
+
+> Geçiş döneminde (eski sürümlü kurulumlar kalana kadar) aynı değişikliği eski gizli `app_licenses` deposundaki dosyaya da yapın. İki dosya her zaman aynı olmalıdır.
 
 ```
 HERKES = acik                          # tüm kurulumlar açık
@@ -180,17 +188,21 @@ MESAJ = Programın kullanımı durdurulmuştur. Lütfen yazılımcı ile iletiş
 ILETISIM = Yazılımcı: ...
 ```
 
-`#` işaretinden sonrası not olarak okunmaz.
+`#` işaretinden sonrası program tarafından okunmaz, ama dosya herkese açık olduğu için **notlara müşteri adı veya kişisel bilgi yazmayın**.
 
-**Okuma anahtarı:** Program dosyayı yalnızca `app_licenses` deposunu *okuma* yetkisi olan bir fine-grained token ile okur. Anahtar kaynakta karıştırılmış olarak durur (`kaynak/vba/modLisans.bas` → `JETON_KODU`); yeni anahtar için `python araclar/jeton_gizle.py github_pat_...` çıktısı buraya yazılıp program yeniden kurulur.
+**Geliştirici anahtarı:** Program klasöründe geçerli bir `gelistirici.anahtar` dosyası varsa (geliştiricinin kendi bilgisayarı) lisans dosyası hiç okunmaz, program sınırsız çalışır. Bu dosya olmayan her kurulumda lisans durumu yukarıdaki dosyadan okunur.
 
-> - Anahtarın **süresi dolarsa** ya da silinirse programlar dosyayı okuyamaz ve son başarılı kontrolden 7 gün sonra kilitlenir.
-> - `app_licenses` deposunu silmeyin, adını ya da dosyanın yerini değiştirmeyin.
+**Eski okuma anahtarı (geçiş dönemi):** 3.4 ve öncesi sürümler dosyayı gizli `app_licenses` deposundan, kaynağa karıştırılmış olarak gömülü bir okuma anahtarıyla (`modLisans.bas` → `JETON_KODU`) okur. 3.5 bu yolu yalnızca açık depoda dosya bulunamazsa kullanır. Tüm kurulumlar 3.5'e geçtikten sonra:
+1. Eski anahtarı GitHub'da iptal edin (*Settings → Developer settings → Fine-grained tokens*).
+2. Sonraki sürümde `JETON_KODU`, `OkumaAnahtari` ve `araclar/jeton_gizle.py` koddan silinir.
+
+> - Eski anahtar kurulumlar güncellenmeden iptal edilirse, güncellenmemiş programlar dosyayı okuyamaz ve son başarılı kontrolden 7 gün sonra kilitlenir.
+> - `app_durum` deposunu silmeyin, gizli yapmayın, adını ya da dosyaların yerini değiştirmeyin.
 > - Bu kontrol caydırıcıdır, kırılamaz değildir: `.accdb` dosyasında bilgili biri kodu değiştirebilir. Daha sıkı koruma için program `.accde` olarak dağıtılabilir.
 
 ### Otomatik güncelleme
 
-- Program her açılışta gizli `app_licenses` deposundaki `apaydin_otomasyon/surum.txt` bildirimini okur. Daha yeni bir sürüm varsa `ZORUNLU = evet` ise sormadan, değilse sorarak kurar.
+- Program her açılışta açık `app_durum` deposundaki `apaydin_otomasyon/surum.txt` bildirimini okur (geçiş döneminde bulunamazsa eski `app_licenses` deposundan). Daha yeni bir sürüm varsa `ZORUNLU = evet` ise sormadan, değilse sorarak kurar.
 - Dosyalar bu deponun **Releases** bölümünden zip olarak iner (GitHub `.accde`/`.accdb` yüklemeye izin vermez), SHA-256 ile doğrulanır ve açılır. 64 bit Access korumalı `.accde`, 32 bit Access `.accdb` sürümünü alır.
 - Kurulumu program klasörüne yazılan `Guncelle.vbs` yapar: program kapanınca eski sürümü `Yedek`'e alır, yenisini koyar, masaüstü kısayollarını yeni dosyaya çevirir, programı yeniden açar.
 - **Kademeli dağıtım:** `DENEME_*` satırlarını yalnızca geliştirici anahtarı olan kurulumlar ve `DENEME_KODLAR`'a yazılan kurulumlar alır; önek olmayan satırlar herkese gider.
@@ -201,7 +213,7 @@ ILETISIM = Yazılımcı: ...
 1. `kaynak\vba\modOrtak.bas` içinde `URUN_SURUM`'u artırın, `araclar\Kur.vbs` ile programı kurun.
 2. `araclar\SurumHazirla.vbs`'yi çalıştırın: `dagitim\<sürüm>\` altında `.accde`, `.accdb`, kurulum `.zip`'i ve `surum_satirlari.txt` oluşur.
 3. GitHub'da `v<sürüm>` etiketiyle bir Release açıp üç zip dosyasını yükleyin.
-4. `surum_satirlari.txt`'deki `DENEME_*` satırlarını `app_licenses/apaydin_otomasyon/surum.txt`'ye yazın; deneme bitince aynı değerleri önek olmadan yazarak herkese açın.
+4. `surum_satirlari.txt`'deki `DENEME_*` satırlarını `app_durum/apaydin_otomasyon/surum.txt`'ye (geçiş döneminde `app_licenses`'taki kopyasına da) yazın; deneme bitince aynı değerleri önek olmadan yazarak herkese açın.
 
 ### Yedekten başka bilgisayara kurulum
 
