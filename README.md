@@ -11,7 +11,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Microsoft%20Access-VBA-A4373A?logo=microsoftaccess&logoColor=white" alt="Access">
-  <img src="https://img.shields.io/badge/sürüm-3.5.1-6B7F2A" alt="Sürüm">
+  <img src="https://img.shields.io/badge/sürüm-3.5.2-6B7F2A" alt="Sürüm">
   <img src="https://img.shields.io/badge/dil-Türkçe-C9A227" alt="Türkçe">
 </p>
 
@@ -29,12 +29,13 @@
 | **Ayarlar** | **Kullanıma kapalı** |
 | ![Ayarlar](docs/ekran-goruntuleri/ayarlar.png) | ![Kilit](docs/ekran-goruntuleri/kilit.png) |
 
-## Sürüm 3.5 / 3.5.1
+## Sürüm 3.5 / 3.5.1 / 3.5.2
 
 - **Lisans ve güncelleme dosyaları artık anahtarsız okunur.** `app_licenses` deposu herkese açık; programın içinde GitHub erişim anahtarı taşımasına gerek kalmadı.
 - Geçiş dönemi: dosya anahtarsız okunamazsa aynı depo eski anahtarla okunur. Tüm kurulumlar 3.5'e geçince eski anahtar GitHub'da iptal edilir; sonraki sürümde eski yol koddan tamamen kaldırılır.
 - İnternet yoksa açılış uzamaz: ilk adresten yanıt gelmezse diğer adresler denenmez.
 - 3.5.1: Ana menünün sol altındaki sürüm yazısı artık gerçek sürümü gösterir (3.0'dan beri sabit "Sürüm 3.0" yazıyordu).
+- 3.5.2: Program kendi klasöründe `Veri\ApaydinVeri.accdb` varsa her zaman onu kullanır. Önceden paketin hazırlandığı bilgisayardaki veri yolu o bilgisayarda da bulunursa (yalnızca geliştirici bilgisayarında) program yanlış veri dosyasına bağlanabiliyordu.
 
 ## Sürüm 3.4
 
@@ -229,7 +230,7 @@ Elle kopyalarken programın kapalı olduğundan emin olun (klasörde `ApaydinVer
 
 - Program ve veri ayrı dosyalar olduğu için yeni sürümde yalnızca `ApaydinOtomasyon.accdb` değiştirilir; `Veri` klasörüne dokunulmaz.
 - Program açılırken veri dosyasının sürümüne bakar (`tbl_Ayarlar.VeriSurum`). Eskiyse önce `Yedek` klasörüne yedek alır, sonra yeni alanları ekleyip eski kayıtları dönüştürür.
-- Veri dosyasına ulaşılamazsa program dosyayı seçmenizi ister ve tabloları ona yeniden bağlar.
+- Program kendi klasöründe `Veri\ApaydinVeri.accdb` varsa her zaman ona bağlanır. Yoksa son bağlı dosyayı kullanır; ona da ulaşılamazsa dosyayı seçmenizi ister ve tabloları ona yeniden bağlar.
 
 ## Kullanım
 
