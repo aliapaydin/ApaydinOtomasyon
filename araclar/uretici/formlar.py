@@ -227,7 +227,7 @@ def ana_menu():
                     stil=stil, boyut=12)
     y = y0 + 3 * (bh + 150) + 250
     f.etiket('lblOturum', '', 450, y, 6000, 330, 11, True, KOYU, kontrol=False)
-    f.etiket('lblAltBilgi', 'Sürüm 3.0  •  Geliştirici: Ali Apaydın', 450, y + 350, 6000, 300, 10, renk=GRI_METIN)
+    f.etiket('lblAltBilgi', 'Geliştirici: Ali Apaydın', 450, y + 350, 6000, 300, 10, renk=GRI_METIN)
     f.dugme('btnHakkinda', 'Hakkında', 8500, y, 1800, 600, tik='=MenuAc("frm_Hakkinda")', stil='altin')
     f.dugme('btnOturum', 'Oturumu Kapat', 10400, y, 2350, 600, tik='=OturumuKapat()', stil='gri')
     f.dugme('btnCikis', 'Çıkış', 12850, y, 1800, 600, tik='=AktifFormuKapat()', stil='gri')
