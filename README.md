@@ -11,7 +11,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Microsoft%20Access-VBA-A4373A?logo=microsoftaccess&logoColor=white" alt="Access">
-  <img src="https://img.shields.io/badge/sürüm-3.5.2-6B7F2A" alt="Sürüm">
+  <img src="https://img.shields.io/badge/sürüm-3.5.3-6B7F2A" alt="Sürüm">
   <img src="https://img.shields.io/badge/dil-Türkçe-C9A227" alt="Türkçe">
 </p>
 
@@ -28,6 +28,15 @@
 | ![Teslim](docs/ekran-goruntuleri/teslim.png) | ![Kasa](docs/ekran-goruntuleri/kasa.png) |
 | **Ayarlar** | **Kullanıma kapalı** |
 | ![Ayarlar](docs/ekran-goruntuleri/ayarlar.png) | ![Kilit](docs/ekran-goruntuleri/kilit.png) |
+
+## Sürüm 3.5.3
+
+Kullanım (lisans) kontrolü sıkılaştırıldı:
+- **7 gün = 7 × 24 saat.** Süre son başarılı kontrolden itibaren saatle hesaplanır (önceden takvim günü sayıldığı için kilit 8. günde devreye giriyordu).
+- **Saat geri alma koruması.** Program gördüğü en geç saati saklar; bilgisayarın saati bundan 2 saatten fazla geri alınırsa kilit ekranı açılır ve süre bu en geç saate göre hesaplanır. Saat düzeltilince ya da internetten başarılı bir kontrol yapılınca kilit kalkar.
+- **Program açıkken saatlik kontrol.** Program hiç kapatılmasa da kontrol saatte bir tekrarlanır; başarısızsa kilit ekranı açılır, açılamazsa program kapanır.
+- **Hatada kapalı.** Kontrol sırasında beklenmedik bir hata olursa son bilinen duruma göre karar verilir; o da değerlendirilemezse program açılmaz (önceden açılıyordu).
+- Geliştirici anahtarı olan bilgisayarda bu kontrollerin hiçbiri yapılmaz.
 
 ## Sürüm 3.5 / 3.5.1 / 3.5.2
 
@@ -119,7 +128,7 @@ Her raporda sezon seçilebilir; tarih aralığı ve sezon rapor başlığında g
 - Program her açılışta ve oturum kapatılıp giriş ekranına dönüldüğünde herkese açık `aliapaydin/app_licenses` deposundaki `apaydin_otomasyon/lisans.txt` dosyasını anahtarsız okur. Dosyayı herkes okuyabilir ama yalnızca depo sahibi değiştirebilir; bu yüzden dosyaya müşteri adı veya not yazılmaz, yalnızca kurulum kodları yazılır.
 - Her kurulumun ilk açılışta üretilen bir **lisans kodu** vardır (ör. `AO-7K3M9P`); Ayarlar → Kullanım Durumu'nda ve kilit ekranında görünür.
 - Dosyada `HERKES = kapali` yazılırsa tüm kurulumlar, `AO-7K3M9P = kapali` yazılırsa yalnızca o kurulum kapanır. Kapalı programda yalnızca uyarı, iletişim bilgisi, **Tekrar Dene**, **Yedek Al** ve **Çıkış** görünür; müşteri kendi verisinin yedeğini her zaman alabilir.
-- İnternet yoksa son bilinen durum geçerlidir (kapatılmış bir kurulum internet kesilince açılmaz). 7 gün boyunca hiç kontrol yapılamazsa giriş durdurulur.
+- İnternet yoksa son bilinen durum geçerlidir (kapatılmış bir kurulum internet kesilince açılmaz). Son başarılı kontrolden bu yana 7 × 24 saatten fazla geçtiyse ya da bilgisayarın saati geri alınmışsa giriş durdurulur. Program açık kaldıkça kontrol saatte bir tekrarlanır.
 - **Geliştirici anahtarı:** program klasöründe geçerli bir `gelistirici.anahtar` dosyası varsa lisans kontrolü hiç yapılmaz (7 gün sınırı da yoktur). Kodda yalnızca anahtarın SHA-256 özeti durur; dosya olmadan anahtar üretilemez. `*.anahtar` dosyaları `.gitignore` ile depodan dışarıda tutulur.
 
 **Ayarlar**

@@ -26,7 +26,16 @@ Option Explicit
 ' görünür. Okunan durum veri dosyasına (tbl_Ayarlar) yazılır:
 '   - Dosyaya ulaşılamazsa son bilinen durum geçerlidir; kapatılmış bir
 '     kurulum internet kesilince açılmaz.
-'   - 7 gün boyunca hiç kontrol yapılamazsa giriş durdurulur.
+'   - Son başarılı kontrolden bu yana 7 günden (7 x 24 saat) fazla
+'     geçtiyse giriş durdurulur.
+'   - Program açık kaldıkça kontrol saatte bir tekrarlanır (gizli
+'     frm_Kapanis zamanlayıcısı); kapanırsa kilit ekranı açılır.
+'   - Görülen en geç saat (LisansSonGorulen) saklanır: bilgisayarın
+'     saati bundan 2 saatten fazla geri alınmışsa program kilitlenir;
+'     süre de bu en geç saate göre hesaplanır. İnternetten başarılı bir
+'     kontrol bu kaydı sıfırlar (saat düzeltilince kilit kalkar).
+'   - Kontrol sırasında beklenmedik bir hata olursa son bilinen duruma
+'     göre karar verilir; o da değerlendirilemezse program açılmaz.
 ' Program kapalıyken yalnızca "Tekrar Dene", "Yedek Al" ve "Çıkış"
 ' kullanılabilir; müşteri kendi verisinin yedeğini her zaman alabilir.
 '
@@ -45,6 +54,8 @@ Private Const JETON_KODU As String = "26191511110B313F151B3250423B2B2374252D2054
 Private Const ANAHTAR_OZETI As String = "4852496fcbe7e1a423bf967e8d9ae852182004a97ff3088cca46ed5bfb0d691e"
 Private Const CEVRIMDISI_GUN As Long = 7
 Private Const ZAMAN_ASIMI As Single = 6
+Private Const DENETIM_DAKIKA As Long = 60          ' program açıkken kontrol aralığı
+Private Const SAAT_TOLERANSI As Double = 2 / 24    ' saat geri alma toleransı (yaz saati, küçük düzeltmeler)
 
 Private Declare PtrSafe Sub Sleep Lib "kernel32" (ByVal ms As Long)
 Private Declare PtrSafe Function CryptAcquireContextW Lib "advapi32" (ByRef phProv As LongPtr, ByVal pszContainer As LongPtr, _
@@ -61,6 +72,8 @@ Private Declare PtrSafe Function CryptReleaseContext Lib "advapi32" (ByVal hProv
 Private LisansAcildi As Boolean
 Private AnahtarDurumu As Long          ' 0 bakılmadı, 1 geçerli, 2 yok / geçersiz
 Private SonOkumaBasarili As Boolean
+Private SonDenetim As Date             ' bu oturumdaki son lisans kontrolü (saatlik denetim için)
+Private Denetimde As Boolean
 
 ' ---------------------------------------------------------------
 ' Yardımcılar
@@ -283,23 +296,50 @@ Public Function LisansGuncelle() As Boolean
     AyarKisa "LisansMesaj", mesaj
     AyarKisa "LisansIletisim", iletisim
     AyarYaz "LisansSonKontrol", IsoSimdi()
+    AyarYaz "LisansSonGorulen", IsoSimdi()     ' internetten doğrulandı: saat kaydı sıfırlanır
     SonOkumaBasarili = True
     LisansGuncelle = True
     Exit Function
 Hata:
 End Function
 
+' Programın gördüğü en geç saat (yoksa 0)
+Private Function EnGecSaat() As Date
+    Dim s As String
+    s = Ayar("LisansSonGorulen")
+    If s <> "" Then EnGecSaat = IsoTarihOku(s)
+End Function
+
+' Şimdiki saat görülen en geç saatten ilerideyse kaydeder
+Private Sub SaatiKaydet()
+    On Error Resume Next
+    If Now > EnGecSaat() Then AyarYaz "LisansSonGorulen", IsoSimdi()
+End Sub
+
+' Bilgisayarın saati, programın daha önce gördüğü saatten geri alınmış mı?
+Public Function SaatGeriAlinmis() As Boolean
+    Dim g As Date
+    g = EnGecSaat()
+    If g = 0 Then Exit Function
+    SaatGeriAlinmis = (CDbl(Now) < CDbl(g) - SAAT_TOLERANSI)
+End Function
+
 ' Son bilinen duruma göre program açık mı?
 Public Function LisansAcik() As Boolean
-    Dim son As String
+    Dim son As String, simdi As Date, g As Date
     If Ayar("LisansDurum") = "kapali" Then Exit Function
+    If SaatGeriAlinmis() Then Exit Function
     son = Ayar("LisansSonKontrol")
     If son = "" Then son = Ayar("LisansIlkCalisma")
     If son = "" Then
         LisansAcik = True
         Exit Function
     End If
-    If DateDiff("d", IsoTarihOku(son), Now) > CEVRIMDISI_GUN Then Exit Function
+    ' Geçen süre: son kontrolden bu yana, görülen en geç saate göre (saat geri alınsa da azalmaz)
+    simdi = Now
+    g = EnGecSaat()
+    If g > simdi Then simdi = g
+    If CDbl(simdi) - CDbl(IsoTarihOku(son)) > CEVRIMDISI_GUN Then Exit Function
     LisansAcik = True
 End Function
 
@@ -312,17 +352,68 @@ Public Function LisansKontrol() As Boolean
     End If
     LisansKodu
     LisansGuncelle
+    SaatiKaydet
+    SonDenetim = Now
     If LisansAcik() Then
         LisansKontrol = True
         Exit Function
     End If
-    LisansAcildi = False
-    DoCmd.OpenForm "frm_Kilit", WindowMode:=acDialog
-    LisansKontrol = LisansAcildi
+    LisansKontrol = KilitEkraniGoster()
     Exit Function
 Hata:
-    ' Beklenmedik bir hata müşteriyi programsız bırakmasın
-    LisansKontrol = True
+    LisansKontrol = HatadaKarar()
+End Function
+
+' Kilit ekranını açar; kullanıcı "Tekrar Dene" ile açabildiyse True
+Private Function KilitEkraniGoster() As Boolean
+    LisansAcildi = False
+    DoCmd.OpenForm "frm_Kilit", WindowMode:=acDialog
+    KilitEkraniGoster = LisansAcildi
+End Function
+
+' Kontrol sırasında beklenmedik hata: son bilinen duruma göre karar ver.
+' O da değerlendirilemezse program açılmaz (önceden açılıyordu).
+Private Function HatadaKarar() As Boolean
+    On Error GoTo Kapali
+    If LisansAcik() Then
+        HatadaKarar = True
+    Else
+        HatadaKarar = KilitEkraniGoster()
+    End If
+    Exit Function
+Kapali:
+    On Error Resume Next
+    Mesaj "Kullanım durumu denetlenemedi (hata " & Err.Number & "). Program kapatılacak." & vbCrLf & _
+          "Sorun sürerse yazılımcı ile iletişime geçin: " & GELISTIRICI_TELEFON, vbCritical
+    HatadaKarar = False
+End Function
+
+' Program açıkken saatlik kontrol. Gizli frm_Kapanis formunun zamanlayıcısından çağrılır.
+' Kontrol başarısızsa (kapatıldı, 7 gün doldu, saat geri alındı) kilit ekranı açılır;
+' "Tekrar Dene" ile açılmazsa program kapanır.
+Public Function LisansSureliDenetim()
+    On Error GoTo Hata
+    If Denetimde Then Exit Function
+    If TestModu Or GelistiriciAnahtariVar() Then Exit Function
+    If FormAcikMi("frm_Kilit") Then Exit Function
+    If SonDenetim = 0 Then SonDenetim = Now: Exit Function
+    If Abs(DateDiff("n", SonDenetim, Now)) < DENETIM_DAKIKA Then Exit Function
+    Denetimde = True
+    SonDenetim = Now
+    LisansGuncelle
+    SaatiKaydet
+    If Not LisansAcik() Then
+        Mesaj "Programın kullanım kontrolü başarısız oldu; kilit ekranı açılacak." & vbCrLf & _
+              "Kaydedilmemiş bilgiler kaybolabilir.", vbExclamation
+        If Not KilitEkraniGoster() Then
+            CikisOnay = True
+            DoCmd.Quit acQuitSaveNone
+        End If
+    End If
+    Denetimde = False
+    Exit Function
+Hata:
+    Denetimde = False
 End Function
 
 Private Function SonKontrolMetni() As String
@@ -354,6 +445,9 @@ Public Function KilitFormYukle()
     If Ayar("LisansDurum") = "kapali" Then
         mesaj = Ayar("LisansMesaj")
         If mesaj = "" Then mesaj = "Programın kullanımı durdurulmuştur. Lütfen yazılımcı ile iletişime geçin."
+    ElseIf SaatGeriAlinmis() Then
+        mesaj = "Bilgisayarın tarihi / saati geri alınmış görünüyor." & vbCrLf & _
+                "Tarih ve saati düzeltin ya da internete bağlanıp 'Tekrar Dene'ye basın."
     Else
         mesaj = "Kullanım durumu " & CEVRIMDISI_GUN & " gündür kontrol edilemedi." & vbCrLf & _
                 "Bilgisayarın internete bağlı olduğundan emin olup 'Tekrar Dene'ye basın."
@@ -371,9 +465,11 @@ Public Function KilitTekrarDene()
     On Error Resume Next
     DoCmd.Hourglass True
     LisansGuncelle
+    SaatiKaydet
     DoCmd.Hourglass False
     If LisansAcik() Then
         LisansAcildi = True
+        SonDenetim = Now
         Mesaj "Program kullanıma açıldı."
         DoCmd.Close acForm, "frm_Kilit"
         Exit Function
