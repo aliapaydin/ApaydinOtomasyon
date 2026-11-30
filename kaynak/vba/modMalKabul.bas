@@ -11,6 +11,7 @@ Option Explicit
 ' Kaydedilen partiye o anki hakyağı oranı ve 1 kg yağ fiyatı
 ' (Ayarlar) kopyalanır; sonradan Ayarlar değişse de parti etkilenmez.
 ' A5 Mal Kabul Fişi önizlenir veya yazdırılır.
+' Listenin üstündeki Ara kutusu müşteri adı, parti no veya bidon no ile süzer.
 ' Üretimi yapılmış partinin kabul bilgileri değiştirilebilir, ancak
 ' silinemez (önce Üretim ekranından üretim geri alınmalıdır).
 ' =============================================================
@@ -255,17 +256,30 @@ Public Function MalKabulListeFiltrele()
     Select Case Nz(frm!cmbListeFiltre, "")
         Case "Üretim Bekleyenler": w = w & " AND Durum='" & DURUM_KABUL & "'"
         Case "Teslim Bekleyenler": w = w & " AND Durum<>'" & DURUM_TESLIM & "'"
-        Case "Tüm Sezonlar": w = ""
+        Case "Tüm Sezonlar": w = " WHERE 1=1"
     End Select
+    w = w & AramaKosulu(AramaMetni(frm, "txtAra"), "[Müşteri]", "[Parti No]", "Bidonlar")
     frm!lstPartiler.RowSource = "SELECT * FROM qry_MalKabulListe" & w & " ORDER BY TarihHam DESC, PartiSira DESC;"
 End Function
 
+' Arama kutusunu boşaltır
+Public Function MalKabulAramaTemizle()
+    F().Controls("txtAra") = Null
+    MalKabulListeFiltrele
+End Function
+
 Public Function MalKabulListedenSec()
-    On Error GoTo Hata
-    Dim frm As Form, rs As DAO.Recordset, id As Long
-    Set frm = F()
-    id = ListeID(frm!lstPartiler)
+    Dim id As Long
+    id = ListeID(F().Controls("lstPartiler"))
     If id = 0 Then Exit Function
+    MalKabulPartiAc id
+End Function
+
+' Partiyi Mal Kabul ekranına yükler (Bidon Sorgula ekranından da çağrılır)
+Public Function MalKabulPartiAc(ByVal id As Long)
+    On Error GoTo Hata
+    Dim frm As Form, rs As DAO.Recordset
+    Set frm = F()
     Set rs = CurrentDb.OpenRecordset("SELECT * FROM tbl_Parti WHERE PartiNo=" & id, dbOpenSnapshot)
     If rs.EOF Then rs.Close: Exit Function
     frm!txtPartiNo = rs!partiNo

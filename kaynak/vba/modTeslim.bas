@@ -12,6 +12,11 @@ Option Explicit
 '   Peşin           : kalan borcun tamamı tahsil edilir
 '   Kısmi           : girilen tutar tahsil edilir, kalanı borçta kalır
 '   Yöntem: Nakit (kasaya), Havale / Kart (seçilen banka hesabına)
+' Peşinde alınan tutar yazılabilir (ör. 3.902,40 yerine 3.900): kasaya
+' alınan tutar girer, aradaki fark "Yuvarlama Farkı" olarak cariye
+' yazılır (YuvarlamaFarki) ve partinin borcu kapanır. Kısmide kalan
+' borcu aşan tutar da peşin + yuvarlama farkı olarak kaydedilir.
+' Listenin üstündeki Ara kutusu müşteri, parti no veya bidon no ile süzer.
 ' Tahsilat cariye ALACAK, kasaya / bankaya TAHSİLAT olarak yazılır
 ' ve partiye bağlanır. Sonradan gelen havaleler Kasa / Banka
 ' ekranından partiye bağlanarak girilir ve borçtan düşer.
@@ -27,6 +32,7 @@ Private Const TESLIM As String = "txtTeslimTarihi,txtTeslimAlan,cmbTeslimEden,tx
     "cmbTahsilat,txtTahsilatTutar,cmbYontem,cmbHesap"
 
 Private OncekiTeslimTahsilati As Currency   ' seçili partinin kayıtlı teslim tahsilatı
+Private OncekiYuvarlama As Currency         ' ve kayıtlı yuvarlama farkı
 
 Private Function F() As Form
     Set F = Forms(FORM_ADI)
@@ -46,6 +52,7 @@ Public Function TeslimTemizle()
     frm!lblDurum.Caption = ""
     frm!lblSezon.Caption = AktifSezonMetni()
     OncekiTeslimTahsilati = 0
+    OncekiYuvarlama = 0
     frm!cmbParti.RowSource = "SELECT PartiNo, [Parti No], Müşteri, Tarih, Durum FROM qry_MalKabulListe " & _
         "WHERE Sezon=" & SqlMetin(AktifSezon()) & " AND Durum<>'" & DURUM_KABUL & "' ORDER BY IIf(Durum='" & DURUM_TESLIM & "',1,0), PartiSira;"
     TahsilatAlanDurumu
@@ -62,7 +69,13 @@ Public Function TeslimListeFiltrele()
         Case "Teslim Edilenler": w = w & " AND TeslimTarihiHam Is Not Null"
         Case "Borcu Kalanlar": w = w & " AND KalanHam>0.005"
     End Select
+    w = w & AramaKosulu(AramaMetni(frm, "txtAra"), "[Müşteri]", "[Parti]", "Bidonlar")
     frm!lstTeslim.RowSource = "SELECT * FROM qry_TeslimListe" & w & " ORDER BY PartiTarihiHam DESC, PartiSira DESC;"
+End Function
+
+Public Function TeslimAramaTemizle()
+    F().Controls("txtAra") = Null
+    TeslimListeFiltrele
 End Function
 
 Public Function TeslimListedenSec()
@@ -81,6 +94,7 @@ Public Function TeslimPartiSecildi()
     KutulariTemizle frm, Split(BILGI & "," & TESLIM, ",")
     frm!lblDurum.Caption = ""
     OncekiTeslimTahsilati = 0
+    OncekiYuvarlama = 0
     If Bos(frm!cmbParti) Then TahsilatAlanDurumu: Exit Function
     Set rs = CurrentDb.OpenRecordset("SELECT p.*, m.AdSoyad, m.Telefon FROM tbl_Parti AS p LEFT JOIN tbl_Musteri AS m ON p.MusteriID=m.MusteriID WHERE p.PartiNo=" & CLng(frm!cmbParti), dbOpenSnapshot)
     If rs.EOF Then rs.Close: Exit Function
@@ -110,7 +124,10 @@ Public Function TeslimPartiSecildi()
     frm!txtNetYag = KgMetin(net)
 
     ' Tahsilat bilgileri
-    If Nz(rs!TahsilatTuru, "Yok") <> "Yok" Then OncekiTeslimTahsilati = Nz(rs!TahsilatTutari, 0)
+    If Nz(rs!TahsilatTuru, "Yok") <> "Yok" Then
+        OncekiTeslimTahsilati = Nz(rs!TahsilatTutari, 0)
+        OncekiYuvarlama = Nz(rs!YuvarlamaFarki, 0)
+    End If
     TeslimBorcGoster CLng(frm!cmbParti), rs!musteriID
 
     ' Teslim bilgileri: kayıtlıysa onları, değilse varsayılanları getir
@@ -146,6 +163,8 @@ Public Function TeslimPartiSecildi()
     End If
     rs.Close
     TahsilatAlanDurumu
+    ' Peşinde kayıtlı (yuvarlanmış olabilecek) tutar, hesaplanan borçla ezilmesin
+    If OncekiTeslimTahsilati > 0 Then frm!txtTahsilatTutar = OncekiTeslimTahsilati
     Exit Function
 Hata:
     Mesaj "Parti bilgileri okunamadı: " & Err.Description, vbExclamation
@@ -160,11 +179,13 @@ Private Function TahsilatMetni(ByVal tur As Variant) As String
 End Function
 
 Private Sub TeslimBorcGoster(ByVal partiNo As Long, ByVal musteriID As Variant)
-    Dim frm As Form, kalan As Currency
+    Dim frm As Form, kalan As Currency, yuv As Currency
     Set frm = F()
     kalan = PartiKalanBorc(partiNo)
     If UcretliMi(frm!txtOdemeTipi) Then
-        frm!txtOdenen = TLYaz(Nz(DLookup("TLTutari", "tbl_Parti", "PartiNo=" & partiNo), 0) - kalan)
+        yuv = Nz(DLookup("YuvarlamaFarki", "tbl_Parti", "PartiNo=" & partiNo & " AND TahsilatTuru<>'Yok'"), 0)
+        frm!txtOdenen = TLYaz(Nz(DLookup("TLTutari", "tbl_Parti", "PartiNo=" & partiNo), 0) - kalan - yuv) & _
+            IIf(yuv = 0, "", "  (yuvarlama " & Format$(-yuv, "+#,##0.00;-#,##0.00") & ")")
         frm!txtKalanBorc = TLYaz(kalan)
     Else
         frm!txtOdenen = "-"
@@ -182,7 +203,7 @@ Public Function TahsilatAlanDurumu()
     frm!cmbTahsilat.Enabled = ucretli
     If Not ucretli Then frm!cmbTahsilat = Null
     tur = Nz(frm!cmbTahsilat, "")
-    frm!txtTahsilatTutar.Enabled = (tur = "Kısmi")
+    frm!txtTahsilatTutar.Enabled = (tur = "Kısmi" Or tur = "Peşin")
     frm!cmbYontem.Enabled = (tur = "Peşin" Or tur = "Kısmi")
     frm!cmbHesap.Enabled = frm!cmbYontem.Enabled
     If tur = "Peşin" Then frm!txtTahsilatTutar = PesinTutar()
@@ -201,7 +222,7 @@ Private Function PesinTutar() As Currency
     Dim frm As Form
     Set frm = F()
     If Bos(frm!cmbParti) Then Exit Function
-    PesinTutar = PartiKalanBorc(CLng(frm!cmbParti)) + OncekiTeslimTahsilati
+    PesinTutar = PartiKalanBorc(CLng(frm!cmbParti)) + OncekiTeslimTahsilati + OncekiYuvarlama
     If PesinTutar < 0 Then PesinTutar = 0
 End Function
 
@@ -229,7 +250,7 @@ End Sub
 Public Function TeslimKaydet()
     On Error GoTo Hata
     Dim frm As Form, id As Long, rs As DAO.Recordset, islemde As Boolean
-    Dim tur As String, tutar As Currency, borcOnce As Currency, net As Double, ucretli As Boolean
+    Dim tur As String, tutar As Currency, borcOnce As Currency, net As Double, ucretli As Boolean, fark As Currency
     Set frm = F()
     If Bos(frm!cmbParti) Then
         Mesaj "Önce parti seçin.", vbExclamation: Exit Function
@@ -267,22 +288,34 @@ Public Function TeslimKaydet()
             Case "Kısmi": tur = "Kısmi"
         End Select
     End If
-    borcOnce = PartiKalanBorc(id) + OncekiTeslimTahsilati
+    borcOnce = PartiKalanBorc(id) + OncekiTeslimTahsilati + OncekiYuvarlama
     If tur = "Peşin" Then
-        tutar = borcOnce
-        If tutar <= 0 Then
+        If borcOnce <= 0 Then
             Mesaj "Bu partinin tahsil edilecek borcu kalmamış.", vbExclamation: Exit Function
         End If
+        tutar = Round(Sayi(frm!txtTahsilatTutar), 2)
+        If Bos(frm!txtTahsilatTutar) Then tutar = borcOnce
+        If tutar <= 0 Then
+            Mesaj "Alınan tutarı giriniz.", vbExclamation: Exit Function
+        End If
+        fark = borcOnce - tutar
+        If fark <> 0 Then
+            If Not Soru("Kalan borç " & TLYaz(borcOnce) & ", alınan " & TLYaz(tutar) & "." & vbCrLf & vbCrLf & _
+                        "Aradaki " & TLYaz(Abs(fark)) & " (" & IIf(fark > 0, "eksik", "fazla") & " alınan) yuvarlama farkı olarak " & _
+                        "cariye yazılsın ve bu partinin borcu kapansın mı?" & vbCrLf & vbCrLf & _
+                        "(Kalanı sonra ödenecekse Hayır deyip 'Kısmi' seçin.)") Then Exit Function
+        End If
     ElseIf tur = "Kısmi" Then
-        tutar = Sayi(frm!txtTahsilatTutar)
+        tutar = Round(Sayi(frm!txtTahsilatTutar), 2)
         If tutar <= 0 Then
             Mesaj "Kısmi tahsilat tutarını giriniz.", vbExclamation: Exit Function
         End If
         If tutar >= borcOnce Then
             If Not Soru("Girilen tutar (" & TLYaz(tutar) & ") kalan borcun (" & TLYaz(borcOnce) & ") tamamını karşılıyor." & vbCrLf & _
+                        IIf(tutar > borcOnce, "Fazla alınan " & TLYaz(tutar - borcOnce) & " yuvarlama farkı olarak cariye yazılır." & vbCrLf, "") & _
                         "Peşin tahsilat olarak kaydedilsin mi?") Then Exit Function
             tur = "Peşin"
-            If tutar > borcOnce Then tutar = borcOnce
+            fark = borcOnce - tutar
         End If
     End If
     If tur <> "Yok" Then
@@ -309,8 +342,10 @@ Public Function TeslimKaydet()
         rs!TahsilatYontemi = Null
         rs!TahsilatKasaID = Null
         rs!TahsilatTarihi = Null
+        rs!YuvarlamaFarki = Null
     Else
         rs!TahsilatTutari = tutar
+        rs!YuvarlamaFarki = IIf(fark = 0, Null, fark)
         rs!TahsilatYontemi = frm!cmbYontem
         rs!TahsilatKasaID = CLng(frm!cmbHesap)
         rs!TahsilatTarihi = CDate(frm!txtTeslimTarihi)
@@ -329,7 +364,8 @@ Public Function TeslimKaydet()
     ElseIf tur = "Kısmi" Then
         Mesaj "Teslim kaydedildi." & vbCrLf & TLYaz(tutar) & " tahsil edildi (" & frm!cmbYontem & "), kalan borç: " & frm!txtKalanBorc & "."
     ElseIf tur = "Peşin" Then
-        Mesaj "Teslim kaydedildi." & vbCrLf & TLYaz(tutar) & " tahsil edildi (" & frm!cmbYontem & ")."
+        Mesaj "Teslim kaydedildi." & vbCrLf & TLYaz(tutar) & " tahsil edildi (" & frm!cmbYontem & ")." & _
+            IIf(fark = 0, "", vbCrLf & "Yuvarlama farkı: " & TLYaz(Abs(fark)) & IIf(fark > 0, " eksik", " fazla") & " alındı, cariye işlendi.")
     Else
         Mesaj "Teslim kaydedildi."
     End If
@@ -361,7 +397,7 @@ Public Function TeslimGeriAl()
     CurrentDb.Execute "UPDATE tbl_Parti SET TeslimTarihi=Null, TeslimAlan=Null, TeslimYag_Kg=Null, TeslimAciklama=Null, TeslimPersonelID=Null WHERE PartiNo=" & id, dbFailOnError
     If tahsilSil Then
         CurrentDb.Execute "UPDATE tbl_Parti SET TahsilatTuru='Yok', TahsilatTutari=Null, TahsilatYontemi=Null, TahsilatKasaID=Null, " & _
-            "TahsilatTarihi=Null, PesinTahsilEdildi=False WHERE PartiNo=" & id, dbFailOnError
+            "TahsilatTarihi=Null, PesinTahsilEdildi=False, YuvarlamaFarki=Null WHERE PartiNo=" & id, dbFailOnError
         TeslimMuhasebeYaz id
     End If
     yeniKod = PartiNoCakismaCoz(id)

@@ -15,7 +15,7 @@ Begin Form
     GridY =10
     Width =15800
     DatasheetFontHeight =11
-    ItemSuffix =64
+    ItemSuffix =70
     DatasheetGridlinesColor =15132391
     Caption ="Üretim"
     DatasheetFontName ="Calibri"
@@ -585,7 +585,7 @@ Begin Form
                     LayoutCachedTop =45
                     LayoutCachedWidth =720
                     LayoutCachedHeight =605
-                    TabIndex =26
+                    TabIndex =29
                 End
                 Begin Label
                     OverlapFlags =85
@@ -1084,7 +1084,39 @@ Begin Form
                 Begin Label
                     OverlapFlags =85
                     Left =5600
-                    Top =3390
+                    Top =3380
+                    Width =2190
+                    Height =300
+                    FontSize =10
+                    ForeColor =1520430
+                    Name ="lblUretimAciklama"
+                    Caption ="Açıklama"
+                    FontName ="Segoe UI"
+                    ThemeFontIndex =-1
+                    ForeThemeColorIndex =-1
+                End
+                Begin TextBox
+                    OverlapFlags =85
+                    IMESentenceMode =3
+                    Left =7850
+                    Top =3350
+                    Width =2150
+                    Height =330
+                    FontSize =10
+                    BorderColor =8435888
+                    ForeColor =1520430
+                    Name ="txtUretimAciklama"
+                    FontName ="Segoe UI"
+                    BackThemeColorIndex =-1
+                    BorderThemeColorIndex =-1
+                    ThemeFontIndex =-1
+                    ForeThemeColorIndex =-1
+                    TabIndex =13
+                End
+                Begin Label
+                    OverlapFlags =85
+                    Left =5600
+                    Top =3810
                     Width =4800
                     Height =300
                     FontSize =9
@@ -1128,7 +1160,7 @@ Begin Form
                     BorderThemeColorIndex =-1
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
-                    TabIndex =13
+                    TabIndex =14
                 End
                 Begin Label
                     OverlapFlags =85
@@ -1163,7 +1195,7 @@ Begin Form
                     BorderThemeColorIndex =-1
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
-                    TabIndex =14
+                    TabIndex =15
                 End
                 Begin Label
                     OverlapFlags =85
@@ -1198,7 +1230,7 @@ Begin Form
                     BorderThemeColorIndex =-1
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
-                    TabIndex =15
+                    TabIndex =16
                 End
                 Begin Label
                     OverlapFlags =85
@@ -1209,14 +1241,12 @@ Begin Form
                     FontSize =10
                     ForeColor =1520430
                     Name ="lblHakyagi"
-                    Caption ="Hakyağı"
+                    Caption ="Hakyağı (kg)"
                     FontName ="Segoe UI"
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
                 End
                 Begin TextBox
-                    Locked = NotDefault
-                    TabStop = NotDefault
                     OverlapFlags =85
                     IMESentenceMode =3
                     Left =12400
@@ -1224,16 +1254,18 @@ Begin Form
                     Width =3100
                     Height =330
                     FontSize =10
-                    BackColor =13691116
+                    FontWeight =700
                     BorderColor =8435888
                     ForeColor =1520430
                     Name ="txtHakyagi"
+                    Format ="#,##0.00 \"kg\""
+                    AfterUpdate ="=UretimHakyagiDegisti()"
                     FontName ="Segoe UI"
                     BackThemeColorIndex =-1
                     BorderThemeColorIndex =-1
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
-                    TabIndex =16
+                    TabIndex =17
                 End
                 Begin Label
                     OverlapFlags =85
@@ -1269,7 +1301,7 @@ Begin Form
                     BorderThemeColorIndex =-1
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
-                    TabIndex =17
+                    TabIndex =18
                 End
                 Begin Label
                     OverlapFlags =85
@@ -1305,7 +1337,21 @@ Begin Form
                     BorderThemeColorIndex =-1
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
-                    TabIndex =18
+                    TabIndex =19
+                End
+                Begin Label
+                    OverlapFlags =85
+                    Left =10600
+                    Top =3810
+                    Width =4900
+                    Height =300
+                    FontSize =9
+                    ForeColor =6584440
+                    Name ="lblHakHesap"
+                    Caption =""
+                    FontName ="Segoe UI"
+                    ThemeFontIndex =-1
+                    ForeThemeColorIndex =-1
                 End
                 Begin CommandButton
                     OverlapFlags =85
@@ -1335,7 +1381,7 @@ Begin Form
                     HoverForeThemeColorIndex =-1
                     PressedForeColor =16777215
                     PressedForeThemeColorIndex =-1
-                    TabIndex =19
+                    TabIndex =20
                 End
                 Begin CommandButton
                     OverlapFlags =85
@@ -1365,7 +1411,7 @@ Begin Form
                     HoverForeThemeColorIndex =-1
                     PressedForeColor =2050619
                     PressedForeThemeColorIndex =-1
-                    TabIndex =20
+                    TabIndex =21
                 End
                 Begin CommandButton
                     OverlapFlags =85
@@ -1395,7 +1441,7 @@ Begin Form
                     HoverForeThemeColorIndex =-1
                     PressedForeColor =16777215
                     PressedForeThemeColorIndex =-1
-                    TabIndex =21
+                    TabIndex =22
                 End
                 Begin CommandButton
                     OverlapFlags =85
@@ -1425,7 +1471,7 @@ Begin Form
                     HoverForeThemeColorIndex =-1
                     PressedForeColor =16777215
                     PressedForeThemeColorIndex =-1
-                    TabIndex =22
+                    TabIndex =23
                 End
                 Begin CommandButton
                     OverlapFlags =85
@@ -1455,7 +1501,7 @@ Begin Form
                     HoverForeThemeColorIndex =-1
                     PressedForeColor =16777215
                     PressedForeThemeColorIndex =-1
-                    TabIndex =23
+                    TabIndex =24
                 End
                 Begin Label
                     OverlapFlags =85
@@ -1494,18 +1540,83 @@ Begin Form
                     BackThemeColorIndex =-1
                     BorderThemeColorIndex =-1
                     ForeThemeColorIndex =-1
-                    TabIndex =24
+                    TabIndex =25
                 End
                 Begin Label
                     OverlapFlags =85
                     Left =3800
+                    Top =5130
+                    Width =450
+                    Height =300
+                    FontSize =10
+                    ForeColor =1520430
+                    Name ="lblAra"
+                    Caption ="Ara"
+                    FontName ="Segoe UI"
+                    ThemeFontIndex =-1
+                    ForeThemeColorIndex =-1
+                End
+                Begin TextBox
+                    OverlapFlags =85
+                    IMESentenceMode =3
+                    Left =4250
+                    Top =5100
+                    Width =2900
+                    Height =330
+                    FontSize =10
+                    FontWeight =700
+                    BorderColor =8435888
+                    ForeColor =1520430
+                    Name ="txtAra"
+                    AfterUpdate ="=UretimListeFiltrele()"
+                    OnChange ="=UretimListeFiltrele()"
+                    FontName ="Segoe UI"
+                    BackThemeColorIndex =-1
+                    BorderThemeColorIndex =-1
+                    ThemeFontIndex =-1
+                    ForeThemeColorIndex =-1
+                    TabIndex =26
+                End
+                Begin CommandButton
+                    OverlapFlags =85
+                    Left =7200
+                    Top =5100
+                    Width =1000
+                    Height =330
+                    FontSize =9
+                    FontWeight =700
+                    ForeColor =16777215
+                    Name ="btnAraTemizle"
+                    Caption ="Temizle"
+                    OnClick ="=UretimAramaTemizle()"
+                    FontName ="Segoe UI"
+                    ForeThemeColorIndex =-1
+                    Gradient =0
+                    BackColor =6058096
+                    BackThemeColorIndex =-1
+                    BorderColor =4741722
+                    BorderThemeColorIndex =-1
+                    ThemeFontIndex =-1
+                    HoverColor =7506056
+                    HoverThemeColorIndex =-1
+                    PressedColor =4741722
+                    PressedThemeColorIndex =-1
+                    HoverForeColor =16777215
+                    HoverForeThemeColorIndex =-1
+                    PressedForeColor =16777215
+                    PressedForeThemeColorIndex =-1
+                    TabIndex =27
+                End
+                Begin Label
+                    OverlapFlags =85
+                    Left =8350
                     Top =5140
-                    Width =5500
+                    Width =6900
                     Height =300
                     FontSize =9
                     ForeColor =6584440
                     Name ="lblIpucu"
-                    Caption ="Listeden çift tıklayarak parti seçebilirsiniz."
+                    Caption ="Müşteri adı, parti no veya bidon no  •  çift tıklayarak seçin"
                     FontName ="Segoe UI"
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
@@ -1514,7 +1625,7 @@ Begin Form
                     ColumnHeads = NotDefault
                     OverlapFlags =85
                     IMESentenceMode =3
-                    ColumnCount =17
+                    ColumnCount =18
                     Left =300
                     Top =5550
                     Width =15200
@@ -1525,14 +1636,14 @@ Begin Form
                     Name ="lstUretim"
                     RowSourceType ="Table/Query"
                     RowSource ="SELECT * FROM qry_UretimListe WHERE 1=0;"
-                    ColumnWidths ="0;800;1050;2200;1100;1050;1000;1000;1250;700;1000;1100;1000;1200;0;0;0"
+                    ColumnWidths ="0;800;1050;1900;1100;1050;1000;1000;1250;700;1000;1100;1000;1100;1100;0;0;0"
                     OnDblClick ="=UretimListedenSec()"
                     FontName ="Segoe UI"
                     ThemeFontIndex =-1
                     BackThemeColorIndex =-1
                     BorderThemeColorIndex =-1
                     ForeThemeColorIndex =-1
-                    TabIndex =25
+                    TabIndex =28
                 End
             End
         End

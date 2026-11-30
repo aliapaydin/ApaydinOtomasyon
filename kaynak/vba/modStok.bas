@@ -115,12 +115,12 @@ Public Function StokListedenSec()
     frm!txtTarih = rs!tarih
     frm!cmbUrun = rs!urunID
     frm!cmbMusteri = rs!musteriID
-    If Nz(rs!giris, 0) > 0 Then
+    If Nz(rs.Fields("Giris").Value, 0) > 0 Then
         frm!cmbStokTur = "Giriş"
-        frm!txtMiktar = rs!giris
+        frm!txtMiktar = rs.Fields("Giris").Value
     Else
         frm!cmbStokTur = "Çıkış"
-        frm!txtMiktar = rs!cikis
+        frm!txtMiktar = rs.Fields("Cikis").Value
     End If
     frm!txtAciklama = rs!aciklama
     If Nz(rs!OtomatikMi, False) Then

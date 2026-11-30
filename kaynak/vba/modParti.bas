@@ -26,6 +26,11 @@ Option Explicit
 '     Hakyağı      -> Stok GİRİŞ (Hak Yağı ürünü, yağ x oran)
 '   Teslim (KaynakTipi TESLIM):
 '     Peşin / Kısmi tahsilat -> Cari ALACAK + Kasa/Banka TAHSİLAT
+'     Yuvarlama farkı        -> yalnızca Cari (alınan tutar kalan borçtan
+'                               farklıysa parti borcu sıfırlanır)
+'
+' Hakyağı Üretim ekranında elle düzeltilebilir (HakYagiElle_Kg);
+' düzeltilmemişse çıkan yağ x oran ile hesaplanır.
 ' =============================================================
 
 Public Const DURUM_KABUL As String = "Kabul"
@@ -84,6 +89,37 @@ End Function
 ' Ekranda / fişte görünen parti adı
 Public Function PartiAdi(ByVal partiNo As Long) As String
     PartiAdi = "Parti " & Nz(DLookup("PartiKodu", "tbl_Parti", "PartiNo=" & partiNo), partiNo)
+End Function
+
+' ---------------------------------------------------------------
+' Liste araması (Mal Kabul / Üretim / Yağ Teslim)
+' Yazılan metin müşteri adında geçiyorsa, parti no ile aynıysa
+' (105 yazınca 105 ve 105/1 ...) veya partinin bidonlarından biriyse
+' satır gösterilir. Sonuç " AND (...)" biçimindedir; metin boşsa "".
+' Alan adları sorgudaki sütun adlarıdır (ör. "[Müşteri]").
+' ---------------------------------------------------------------
+Public Function AramaKosulu(ByVal metin As Variant, ByVal musteriAlan As String, ByVal partiAlan As String, _
+        ByVal bidonAlan As String) As String
+    Dim s As String, c As Variant, k As String
+    s = Trim$(Nz(metin, ""))
+    For Each c In Array("[", "]", "*", "?", "#", """", "'")
+        s = Replace(s, c, "")
+    Next
+    If s = "" Then Exit Function
+    k = musteriAlan & " Like '*" & s & "*'"
+    k = k & " OR " & partiAlan & "='" & s & "' OR " & partiAlan & " Like '" & s & "/*'"
+    If bidonAlan <> "" Then k = k & " OR (', ' & " & bidonAlan & " & ',') Like '*, " & UCase$(s) & ",*'"
+    AramaKosulu = " AND (" & k & ")"
+End Function
+
+' Liste arama kutusunun yazılmakta olan metni (OnChange sırasında .Text, sonra .Value)
+Public Function AramaMetni(ByVal frm As Form, ByVal ad As String) As String
+    Dim aktif As String
+    On Error Resume Next
+    aktif = Screen.ActiveControl.Name
+    Err.Clear
+    If aktif = ad Then AramaMetni = frm.Controls(ad).Text
+    If aktif <> ad Or Err.Number <> 0 Then AramaMetni = Nz(frm.Controls(ad).Value, "")
 End Function
 
 ' ---------------------------------------------------------------
@@ -147,8 +183,12 @@ Public Sub PartiMuhasebeYaz(ByVal partiNo As Long)
         End If
     ElseIf HakyagiMi(rs!odemeTipi) Then
         If Nz(rs!HakYagi_Kg, 0) > 0 Then
-            StokYaz tarih, HakYagiUrunID(), rs!musteriID, partiNo, "Hakyağı Giriş", _
-                acik & " %" & Nz(rs!HakYagiOrani_Yuzde, 0) & " hakyağı (" & Nz(rs!CikanYag_Kg, 0) & " kg yağdan)", _
+            acik = acik & " %" & Nz(rs!HakYagiOrani_Yuzde, 0) & " hakyağı (" & Nz(rs!CikanYag_Kg, 0) & " kg yağdan"
+            If Not IsNull(rs!HakYagiElle_Kg) Then
+                acik = acik & "; hesaplanan " & KgMetin(HakyagiKg(Nz(rs!CikanYag_Kg, 0), Nz(rs!HakYagiOrani_Yuzde, 0))) & _
+                    ", elle " & KgMetin(rs!HakYagi_Kg)
+            End If
+            StokYaz tarih, HakYagiUrunID(), rs!musteriID, partiNo, "Hakyağı Giriş", acik & ")", _
                 rs!HakYagi_Kg, 0, KAYNAK_PARTI, partiNo, True
         End If
     End If
@@ -157,7 +197,7 @@ End Sub
 
 ' Teslimde alınan tahsilat (peşin / kısmi)
 Public Sub TeslimMuhasebeYaz(ByVal partiNo As Long)
-    Dim rs As DAO.Recordset, tutar As Currency, tarih As Date, acik As String, yontem As String, kasa As Long
+    Dim rs As DAO.Recordset, tutar As Currency, tarih As Date, acik As String, yontem As String, kasa As Long, fark As Currency
     Set rs = CurrentDb.OpenRecordset("SELECT * FROM tbl_Parti WHERE PartiNo=" & partiNo, dbOpenSnapshot)
     OtomatikKayitlariSil KAYNAK_TESLIM, partiNo
     If rs.EOF Then rs.Close: Exit Sub
@@ -171,6 +211,15 @@ Public Sub TeslimMuhasebeYaz(ByVal partiNo As Long)
     CariYaz tarih, rs!musteriID, partiNo, IIf(rs!TahsilatTuru = "Kısmi", "Kısmi Tahsilat", "Peşin Tahsilat"), _
         acik, 0, tutar, KAYNAK_TESLIM, partiNo, True
     KasaYaz tarih, rs!musteriID, partiNo, "Tahsilat", yontem, acik, tutar, 0, KAYNAK_TESLIM, partiNo, True, 0, kasa
+    ' Yuvarlama farkı yalnızca cariye yazılır (kasaya giren gerçekten alınan tutardır):
+    '   + ise borç aşağı yuvarlandı (müşteriden eksik alındı) -> cari ALACAK
+    '   - ise yukarı yuvarlandı (fazla alındı)                -> cari BORÇ
+    fark = Nz(rs!YuvarlamaFarki, 0)
+    If fark <> 0 Then
+        CariYaz tarih, rs!musteriID, partiNo, "Yuvarlama Farkı", _
+            "Parti " & rs!PartiKodu & " tahsilat yuvarlaması (" & IIf(fark > 0, "eksik", "fazla") & " alınan " & TLYaz(Abs(fark)) & ")", _
+            IIf(fark < 0, -fark, 0), IIf(fark > 0, fark, 0), KAYNAK_TESLIM, partiNo, True
+    End If
     rs.Close
 End Sub
 

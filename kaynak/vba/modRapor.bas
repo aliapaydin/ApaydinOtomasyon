@@ -349,10 +349,17 @@ Public Function RaporTestPdf(ByVal kod As String) As String
     RaporTestPdf = RaporCiktisi(RaporNesnesi(kod), RaporSQL(kod, bas, bit, Null, Null, "Tümü"), "Test " & kod, "Tüm kayıtlar", "pdf")
 End Function
 ' Teslim fişindeki tahsil durumu yazısı
-Public Function TahsilDurumMetni(ByVal tur As Variant, ByVal tutar As Variant, ByVal yontem As Variant, ByVal kalan As Variant) As String
+Public Function TahsilDurumMetni(ByVal tur As Variant, ByVal tutar As Variant, ByVal yontem As Variant, ByVal kalan As Variant, _
+        Optional ByVal yuvarlama As Variant = Null) As String
     Dim s As String
     Select Case Nz(tur, "Yok")
-        Case "Peşin": s = "Peşin tahsil edildi (" & Nz(yontem, "") & ")"
+        Case "Peşin"
+            If Nz(yuvarlama, 0) = 0 Then
+                s = "Peşin tahsil edildi (" & Nz(yontem, "") & ")"
+            Else
+                s = TLYaz(Nz(tutar, 0)) & " peşin tahsil edildi (" & Nz(yontem, "") & ", yuvarlama " & _
+                    Format$(-yuvarlama, "+#,##0.00;-#,##0.00") & ")"
+            End If
         Case "Kısmi": s = TLYaz(Nz(tutar, 0)) & " tahsil edildi (" & Nz(yontem, "") & ")"
         Case Else: s = "Tahsil edilmedi"
     End Select

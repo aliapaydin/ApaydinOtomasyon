@@ -16,11 +16,16 @@ Option Explicit
 '                       Ücret müşterinin carisine BORÇ yazılır.
 ' Oran ve yağ fiyatı mal kabulde partiye kopyalanmıştır; bu ekranda
 ' o parti için değiştirilebilir.
+' Hesaplanan hakyağı kilosu elle düzeltilebilir (ör. 52,2 kg -> 52 kg);
+' düzeltilen değer HakYagiElle_Kg'ye yazılır, stoğa ve müşteriye kalan
+' yağa o işler. Çıkan yağ / oran / ödeme tipi değişince yeniden hesaplanır.
+' Listenin üstündeki Ara kutusu müşteri, parti no veya bidon no ile süzer.
 ' =============================================================
 
 Private Const FORM_ADI As String = "frm_Uretim"
 Private Const BILGI As String = "txtMusteri,txtKabulTarihi,txtCinsi,txtNetZeytin,txtBidonlar,txtDurum"
-Private Const GIRIS As String = "txtSikimTarihi,txtCikanYag,cmbOdemeTipi,txtOran,txtYagFiyati"
+' Not: ad "GIRIS" olmamalı; VBA ad eşlemesi tbl_StokHareket.Giris alanını bozuyordu (Türkçe I/ı)
+Private Const URETIM_GIRIS As String = "txtSikimTarihi,txtCikanYag,cmbOdemeTipi,txtOran,txtYagFiyati,txtUretimAciklama"
 Private Const HESAP As String = "txtPosa,txtRandiman,txtVerim,txtHakyagi,txtUcret,txtKalanYag"
 
 Private Function F() As Form
@@ -36,8 +41,9 @@ End Function
 Public Function UretimTemizle()
     Dim frm As Form
     Set frm = F()
-    KutulariTemizle frm, Split("cmbParti," & BILGI & "," & GIRIS & "," & HESAP, ",")
+    KutulariTemizle frm, Split("cmbParti," & BILGI & "," & URETIM_GIRIS & "," & HESAP, ",")
     frm!lstUretim = Null
+    frm!lblHakHesap.Caption = ""
     frm!lblSezon.Caption = AktifSezonMetni()
     UretimListeFiltrele
     UretimPartiListesi
@@ -58,7 +64,13 @@ Public Function UretimListeFiltrele()
         Case "Üretim Bekleyenler": w = w & " AND Durum='" & DURUM_KABUL & "'"
         Case "Üretilenler": w = w & " AND Durum<>'" & DURUM_KABUL & "'"
     End Select
+    w = w & AramaKosulu(AramaMetni(frm, "txtAra"), "[Müşteri]", "[Parti No]", "Bidonlar")
     frm!lstUretim.RowSource = "SELECT * FROM qry_UretimListe" & w & " ORDER BY TarihHam DESC, PartiSira DESC;"
+End Function
+
+Public Function UretimAramaTemizle()
+    F().Controls("txtAra") = Null
+    UretimListeFiltrele
 End Function
 
 Public Function UretimListedenSec()
@@ -73,7 +85,8 @@ Public Function UretimPartiSecildi()
     On Error GoTo Hata
     Dim frm As Form, rs As DAO.Recordset
     Set frm = F()
-    KutulariTemizle frm, Split(BILGI & "," & GIRIS & "," & HESAP, ",")
+    KutulariTemizle frm, Split(BILGI & "," & URETIM_GIRIS & "," & HESAP, ",")
+    frm!lblHakHesap.Caption = ""
     If Bos(frm!cmbParti) Then Exit Function
     Set rs = CurrentDb.OpenRecordset("SELECT p.*, m.AdSoyad FROM tbl_Parti AS p LEFT JOIN tbl_Musteri AS m ON p.MusteriID=m.MusteriID WHERE p.PartiNo=" & CLng(frm!cmbParti), dbOpenSnapshot)
     If rs.EOF Then rs.Close: Exit Function
@@ -88,8 +101,14 @@ Public Function UretimPartiSecildi()
     frm!cmbOdemeTipi = rs!odemeTipi
     frm!txtOran = Nz(rs!HakYagiOrani_Yuzde, VarsayilanOran())
     frm!txtYagFiyati = Nz(rs!YagFiyati, VarsayilanYagFiyati())
-    rs.Close
+    frm!txtUretimAciklama = rs!UretimAciklama
     UretimHesapla
+    ' Elle düzeltilmiş hakyağı
+    If HakyagiMi(rs!odemeTipi) And Not IsNull(rs!HakYagiElle_Kg) Then
+        frm!txtHakyagi = rs!HakYagiElle_Kg
+        UretimHakyagiDegisti
+    End If
+    rs.Close
     If Bos(frm!txtCikanYag) Then frm!txtCikanYag.SetFocus
     Exit Function
 Hata:
@@ -106,26 +125,48 @@ Public Function UretimHesapla()
     oran = Sayi(frm!txtOran)
     fiyat = Sayi(frm!txtYagFiyati)
     KutulariTemizle frm, Split(HESAP, ",")
+    frm!lblHakHesap.Caption = ""
     frm!txtYagFiyati.Enabled = UcretliMi(frm!cmbOdemeTipi)
+    frm!txtHakyagi.Enabled = HakyagiMi(frm!cmbOdemeTipi)
     If zeytin <= 0 Or yag <= 0 Then Exit Function
     frm!txtPosa = KgMetin(zeytin - yag)
     frm!txtRandiman = "%" & Format$(yag / zeytin * 100, "0.00")
     frm!txtVerim = Format$(zeytin / yag, "0.00") & " kg zeytin = 1 kg yağ"
     If HakyagiMi(frm!cmbOdemeTipi) Then
         hak = HakyagiKg(yag, oran)
-        frm!txtHakyagi = KgMetin(hak)
+        frm!txtHakyagi = hak
         frm!txtUcret = "-"
         frm!txtKalanYag = KgMetin(yag - hak)
+        frm!lblHakHesap.Caption = "Hesaplanan: " & KgMetin(hak) & "  (hakyağı kutusu elle düzeltilebilir)"
     ElseIf UcretliMi(frm!cmbOdemeTipi) Then
-        frm!txtHakyagi = "-"
         frm!txtUcret = TLYaz(SikimUcreti(yag, oran, fiyat))
         frm!txtKalanYag = KgMetin(yag)
+    End If
+End Function
+
+' Hakyağı kutusu elle değişince müşteriye kalan yağı yeniler
+Public Function UretimHakyagiDegisti()
+    On Error Resume Next
+    Dim frm As Form, yag As Double, hak As Double, hesap As Double
+    Set frm = F()
+    yag = Sayi(frm!txtCikanYag)
+    If yag <= 0 Or Not HakyagiMi(frm!cmbOdemeTipi) Then Exit Function
+    hesap = HakyagiKg(yag, Sayi(frm!txtOran))
+    If Bos(frm!txtHakyagi) Then frm!txtHakyagi = hesap
+    hak = Sayi(frm!txtHakyagi)
+    frm!txtKalanYag = KgMetin(yag - hak)
+    If Abs(hak - hesap) > 0.004 Then
+        frm!lblHakHesap.Caption = "Hesaplanan: " & KgMetin(hesap) & "  •  elle düzeltildi (fark " & _
+            Format$(hak - hesap, "+0.0#;-0.0#") & " kg)"
+    Else
+        frm!lblHakHesap.Caption = "Hesaplanan: " & KgMetin(hesap) & "  (hakyağı kutusu elle düzeltilebilir)"
     End If
 End Function
 
 Public Function UretimKaydet()
     On Error GoTo Hata
     Dim frm As Form, id As Long, rs As DAO.Recordset, islemde As Boolean, zeytin As Double, yag As Double
+    Dim hak As Double, hesap As Double, elle As Variant
     Set frm = F()
     If Bos(frm!cmbParti) Then
         Mesaj "Önce parti seçin.", vbExclamation: Exit Function
@@ -157,6 +198,27 @@ Public Function UretimKaydet()
     If yag / zeytin > 0.4 Then
         If Not Soru("Randıman %" & Format$(yag / zeytin * 100, "0.0") & " görünüyor. Miktarlar doğru mu?") Then Exit Function
     End If
+    ' Elle düzeltilen hakyağı
+    elle = Null
+    If HakyagiMi(frm!cmbOdemeTipi) Then
+        hesap = HakyagiKg(yag, Sayi(frm!txtOran))
+        If Not Bos(frm!txtHakyagi) Then
+            If Not SayiMi(frm!txtHakyagi) Then
+                Mesaj "Hakyağı kilosunu sayı olarak giriniz.", vbExclamation: Exit Function
+            End If
+            hak = Sayi(frm!txtHakyagi)
+            If hak < 0 Or hak >= yag Then
+                Mesaj "Hakyağı 0 ile çıkan yağ arasında olmalıdır.", vbExclamation: Exit Function
+            End If
+            If Abs(hak - hesap) > 0.004 Then
+                If Abs(hak - hesap) > 1 And Abs(hak - hesap) > hesap * 0.1 Then
+                    If Not Soru("Hakyağı hesaplanan " & KgMetin(hesap) & " yerine " & KgMetin(hak) & " olarak kaydedilecek." & _
+                        vbCrLf & "Fark büyük görünüyor. Devam edilsin mi?") Then Exit Function
+                End If
+                elle = hak
+            End If
+        End If
+    End If
     If Not IsNull(DLookup("TeslimTarihi", "tbl_Parti", "PartiNo=" & id)) Then
         If Not Soru("Bu partinin yağı teslim edilmiş. Üretim bilgileri yine de değiştirilsin mi?") Then Exit Function
     End If
@@ -169,6 +231,8 @@ Public Function UretimKaydet()
     rs!odemeTipi = IIf(UcretliMi(frm!cmbOdemeTipi), "Sıkım Ücreti", "Hakyağı")
     rs!HakYagiOrani_Yuzde = Sayi(frm!txtOran)
     rs!YagFiyati = Sayi(frm!txtYagFiyati)
+    rs!HakYagiElle_Kg = elle
+    rs!UretimAciklama = MetinVeyaNull(frm!txtUretimAciklama)
     rs.Update
     rs.Close
     UretimYenidenHesapla id
@@ -178,7 +242,7 @@ Public Function UretimKaydet()
     UretimPartiSecildi
     Mesaj "Üretim kaydedildi." & vbCrLf & _
         IIf(UcretliMi(frm!cmbOdemeTipi), "Sıkım ücreti (" & frm!txtUcret & ") müşterinin carisine borç yazıldı.", _
-            "Hakyağı (" & frm!txtHakyagi & ") stoğa girdi.")
+            "Hakyağı (" & KgMetin(frm!txtHakyagi) & ") stoğa girdi.")
     Exit Function
 Hata:
     If islemde Then DBEngine.Rollback
@@ -202,7 +266,8 @@ Public Sub UretimYenidenHesapla(ByVal partiNo As Long)
     Else
         rs!AtikMiktari_Kg = zeytin - yag
         If HakyagiMi(rs!odemeTipi) Then
-            hak = HakyagiKg(yag, oran)
+            hak = Nz(rs!HakYagiElle_Kg, HakyagiKg(yag, oran))
+            If hak >= yag Then hak = HakyagiKg(yag, oran)
             rs!HakYagi_Kg = hak
             rs!TLTutari = 0
             rs!MusteriKalanYag_Kg = yag - hak
@@ -234,7 +299,7 @@ Public Function UretimGeriAl()
     If Not Soru("Bu partinin üretim kaydı geri alınsın mı?" & vbCrLf & "(Sıkım ücreti borcu / hakyağı stok girişi silinir.)") Then Exit Function
     DBEngine.BeginTrans: islemde = True
     CurrentDb.Execute "UPDATE tbl_Parti SET SikimTarihi=Null, CikanYag_Kg=Null, AtikMiktari_Kg=Null, HakYagi_Kg=Null, " & _
-        "TLTutari=Null, MusteriKalanYag_Kg=Null WHERE PartiNo=" & id, dbFailOnError
+        "TLTutari=Null, MusteriKalanYag_Kg=Null, HakYagiElle_Kg=Null WHERE PartiNo=" & id, dbFailOnError
     OtomatikKayitlariSil KAYNAK_PARTI, id
     DBEngine.CommitTrans: islemde = False
     frm!lstUretim.Requery

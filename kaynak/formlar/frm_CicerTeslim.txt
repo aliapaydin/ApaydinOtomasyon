@@ -15,7 +15,7 @@ Begin Form
     GridY =10
     Width =15800
     DatasheetFontHeight =11
-    ItemSuffix =81
+    ItemSuffix =85
     DatasheetGridlinesColor =15132391
     Caption ="Yağ Teslim"
     DatasheetFontName ="Calibri"
@@ -585,7 +585,7 @@ Begin Form
                     LayoutCachedTop =45
                     LayoutCachedWidth =720
                     LayoutCachedHeight =605
-                    TabIndex =35
+                    TabIndex =37
                 End
                 Begin Label
                     OverlapFlags =85
@@ -1554,6 +1554,20 @@ Begin Form
                     ForeThemeColorIndex =-1
                     TabIndex =25
                 End
+                Begin Label
+                    OverlapFlags =85
+                    Left =10000
+                    Top =4880
+                    Width =5500
+                    Height =240
+                    FontSize =8
+                    ForeColor =6584440
+                    Name ="lblTutarIpucu"
+                    Caption ="Peşinde alınan tutar yazılabilir (küsurat farkı cariye işlenir)."
+                    FontName ="Segoe UI"
+                    ThemeFontIndex =-1
+                    ForeThemeColorIndex =-1
+                End
                 Begin CommandButton
                     OverlapFlags =85
                     Left =300
@@ -1806,13 +1820,78 @@ Begin Form
                 Begin Label
                     OverlapFlags =85
                     Left =3800
+                    Top =5830
+                    Width =450
+                    Height =300
+                    FontSize =10
+                    ForeColor =1520430
+                    Name ="lblAra"
+                    Caption ="Ara"
+                    FontName ="Segoe UI"
+                    ThemeFontIndex =-1
+                    ForeThemeColorIndex =-1
+                End
+                Begin TextBox
+                    OverlapFlags =85
+                    IMESentenceMode =3
+                    Left =4250
+                    Top =5800
+                    Width =2900
+                    Height =330
+                    FontSize =10
+                    FontWeight =700
+                    BorderColor =8435888
+                    ForeColor =1520430
+                    Name ="txtAra"
+                    AfterUpdate ="=TeslimListeFiltrele()"
+                    OnChange ="=TeslimListeFiltrele()"
+                    FontName ="Segoe UI"
+                    BackThemeColorIndex =-1
+                    BorderThemeColorIndex =-1
+                    ThemeFontIndex =-1
+                    ForeThemeColorIndex =-1
+                    TabIndex =34
+                End
+                Begin CommandButton
+                    OverlapFlags =85
+                    Left =7200
+                    Top =5800
+                    Width =1000
+                    Height =330
+                    FontSize =9
+                    FontWeight =700
+                    ForeColor =16777215
+                    Name ="btnAraTemizle"
+                    Caption ="Temizle"
+                    OnClick ="=TeslimAramaTemizle()"
+                    FontName ="Segoe UI"
+                    ForeThemeColorIndex =-1
+                    Gradient =0
+                    BackColor =6058096
+                    BackThemeColorIndex =-1
+                    BorderColor =4741722
+                    BorderThemeColorIndex =-1
+                    ThemeFontIndex =-1
+                    HoverColor =7506056
+                    HoverThemeColorIndex =-1
+                    PressedColor =4741722
+                    PressedThemeColorIndex =-1
+                    HoverForeColor =16777215
+                    HoverForeThemeColorIndex =-1
+                    PressedForeColor =16777215
+                    PressedForeThemeColorIndex =-1
+                    TabIndex =35
+                End
+                Begin Label
+                    OverlapFlags =85
+                    Left =8350
                     Top =5840
-                    Width =5000
+                    Width =3000
                     Height =300
                     FontSize =9
                     ForeColor =6584440
                     Name ="lblIpucu"
-                    Caption ="Listeden çift tıklayarak parti seçebilirsiniz."
+                    Caption ="Müşteri, parti no veya bidon no"
                     FontName ="Segoe UI"
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
@@ -1837,7 +1916,7 @@ Begin Form
                     ColumnHeads = NotDefault
                     OverlapFlags =85
                     IMESentenceMode =3
-                    ColumnCount =17
+                    ColumnCount =18
                     Left =300
                     Top =6250
                     Width =15200
@@ -1848,14 +1927,14 @@ Begin Form
                     Name ="lstTeslim"
                     RowSourceType ="Table/Query"
                     RowSource ="SELECT * FROM qry_TeslimListe WHERE 1=0;"
-                    ColumnWidths ="0;800;1050;2200;1250;1000;1150;1900;1150;1100;1100;1250;0;0;0;0;0"
+                    ColumnWidths ="0;800;1050;1900;1250;1000;1150;1600;1150;1100;1100;1250;1200;0;0;0;0;0"
                     OnDblClick ="=TeslimListedenSec()"
                     FontName ="Segoe UI"
                     ThemeFontIndex =-1
                     BackThemeColorIndex =-1
                     BorderThemeColorIndex =-1
                     ForeThemeColorIndex =-1
-                    TabIndex =34
+                    TabIndex =36
                 End
             End
         End

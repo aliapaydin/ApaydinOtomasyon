@@ -1935,7 +1935,7 @@ Begin Report
                     TabIndex =38
                     ForeColor =1520430
                     Name ="Text48"
-                    ControlSource ="=IIf([OdemeTipi] Like \"S*\",TahsilDurumMetni([TahsilatTuru],[TahsilatTutari],[TahsilatYontemi],[KalanBorc]),\"-\")"
+                    ControlSource ="=IIf([OdemeTipi] Like \"S*\",TahsilDurumMetni([TahsilatTuru],[TahsilatTutari],[TahsilatYontemi],[KalanBorc],[YuvarlamaFarki]),\"-\")"
                     FontName ="Segoe UI"
                     GUID = Begin
                         0xc12eefb2d0d5704f8a54b2b1dd3f041e
