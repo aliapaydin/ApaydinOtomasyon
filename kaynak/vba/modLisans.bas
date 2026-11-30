@@ -5,9 +5,17 @@ Option Explicit
 ' KULLANIM (LİSANS) KONTROLÜ   (form: frm_Kilit)
 ' -------------------------------------------------------------
 ' Program her açılışta (ve oturum kapatılıp giriş ekranına
-' dönüldüğünde) gizli aliapaydin/app_licenses deposundaki
-' apaydin_otomasyon/lisans.txt dosyasını, yalnızca o depoyu okuma
-' yetkisi olan bir erişim anahtarıyla (fine-grained token) okur:
+' dönüldüğünde) apaydin_otomasyon/lisans.txt dosyasını okur:
+'   1. Herkese açık aliapaydin/app_licenses deposundan, anahtarsız.
+'   2. Okunamazsa (depo henüz gizliyse) aynı depodan eski okuma
+'      anahtarıyla. Tüm kurulumlar 3.5'e geçip eski anahtar GitHub'da
+'      iptal edilince bu adım kendiliğinden devre dışı kalır ve sonraki
+'      sürümde koddan silinir.
+' Dosyayı okumak gizli değildir; programı kapatma / güncelleme yayınlama
+' yetkisi dosyayı DEĞİŞTİREBİLEN GitHub hesabındadır. Bu yüzden dosyaya
+' müşteri adı veya kişisel not yazılmaz, yalnızca kurulum kodları yazılır.
+'
+' Dosya biçimi:
 '
 '   HERKES = acik                 tüm kurulumlar için durum
 '   AO-7K3M9P = kapali | mesaj    tek kurulum için durum (HERKES'in yerine geçer)
@@ -28,11 +36,11 @@ Option Explicit
 ' bu özetten anahtar üretilemez.
 ' =============================================================
 
-Private Const DEPO As String = "aliapaydin/app_licenses"
+Private Const DEPO As String = "aliapaydin/app_licenses"       ' herkese açık; anahtarsız okunur
 Private Const DOSYA As String = "apaydin_otomasyon/lisans.txt"
 Private Const DAL As String = "main"
 Private Const ANAHTAR_DOSYASI As String = "gelistirici.anahtar"
-' Okuma anahtarının karıştırılmış hali (araclar\jeton_gizle.py ile üretilir)
+' ESKİ okuma anahtarının karıştırılmış hali (yalnızca geçiş dönemi; iptal edilecek)
 Private Const JETON_KODU As String = "26191511110B313F151B3250423B2B2374252D20540F0678062B142303375737252F1734015E1E091F283933254D21040F35513B035E2222421F2731343202023713230F2E0B37291E5C0A19384C242F13202B20503A0415070B0C3509"
 Private Const ANAHTAR_OZETI As String = "4852496fcbe7e1a423bf967e8d9ae852182004a97ff3088cca46ed5bfb0d691e"
 Private Const CEVRIMDISI_GUN As Long = 7
@@ -158,32 +166,41 @@ Private Function OkumaAnahtari() As String
     OkumaAnahtari = s
 End Function
 
-' Lisans dosyasını indirir. Önce GitHub API (en fazla 1 dk önbellek), olmazsa
-' raw.githubusercontent.com denenir; ikisi de okuma anahtarıyla.
+' Lisans dosyasını indirir (bkz. GizliDosyaOku)
 Private Function UzakMetin(ByRef metin As String) As Boolean
     UzakMetin = GizliDosyaOku(DOSYA, metin)
 End Function
 
-' app_licenses deposundan bir dosyayı okur (güncelleme bildirimi de bunu kullanır)
+' Durum dosyasını okur (lisans.txt; güncelleme bildirimi surum.txt de bunu kullanır).
+' Sıra: anahtarsız (API, sonra raw) -> aynı depo eski anahtarla (depo gizliyken / geçiş dönemi).
+' İlk adresten hiç yanıt gelmezse (internet yok) diğerleri denenmez, açılış uzamaz.
 Public Function GizliDosyaOku(ByVal yol As String, ByRef metin As String) As Boolean
+    Dim durum As Long
     If AdrestenOku("https://api.github.com/repos/" & DEPO & "/contents/" & yol & "?ref=" & DAL, _
-                   "application/vnd.github.raw", metin) Then
-        GizliDosyaOku = True
-    ElseIf AdrestenOku("https://raw.githubusercontent.com/" & DEPO & "/" & DAL & "/" & yol, "", metin) Then
-        GizliDosyaOku = True
-    End If
+                   "application/vnd.github.raw", False, metin, durum) Then GizliDosyaOku = True: Exit Function
+    If durum = 0 Then Exit Function
+    If AdrestenOku("https://raw.githubusercontent.com/" & DEPO & "/" & DAL & "/" & yol, "", False, metin, durum) Then GizliDosyaOku = True: Exit Function
+    ' Geçiş dönemi: eski okuma anahtarıyla
+    If AdrestenOku("https://api.github.com/repos/" & DEPO & "/contents/" & yol & "?ref=" & DAL, _
+                   "application/vnd.github.raw", True, metin, durum) Then GizliDosyaOku = True: Exit Function
+    If AdrestenOku("https://raw.githubusercontent.com/" & DEPO & "/" & DAL & "/" & yol, "", True, metin, durum) Then GizliDosyaOku = True
 End Function
 
 ' Windows'un internet / proxy ayarlarıyla okur, en fazla 6 sn bekler
-Private Function AdrestenOku(ByVal adres As String, ByVal kabul As String, ByRef metin As String) As Boolean
+' Bir adresi okur. durum: HTTP kodu (200, 404...), yanıt gelmezse 0.
+Private Function AdrestenOku(ByVal adres As String, ByVal kabul As String, ByVal anahtarli As Boolean, _
+        ByRef metin As String, ByRef durum As Long) As Boolean
     On Error GoTo Hata
     Dim h As Object, bas As Single
+    durum = 0
     Set h = CreateObject("MSXML2.XMLHTTP.6.0")
     h.Open "GET", adres & IIf(InStr(1, adres, "?") > 0, "&", "?") & "t=" & Format$(Now, "yyyymmddhhnnss"), True
     h.setRequestHeader "Cache-Control", "no-cache"
     h.setRequestHeader "Pragma", "no-cache"
     If kabul <> "" Then h.setRequestHeader "Accept", kabul
-    If OkumaAnahtari() <> "" Then h.setRequestHeader "Authorization", "Bearer " & OkumaAnahtari()
+    If anahtarli Then
+        If OkumaAnahtari() <> "" Then h.setRequestHeader "Authorization", "Bearer " & OkumaAnahtari()
+    End If
     h.send
     bas = Timer
     Do While h.readyState <> 4
@@ -194,7 +211,8 @@ Private Function AdrestenOku(ByVal adres As String, ByVal kabul As String, ByRef
             Exit Function
         End If
     Loop
-    If h.Status = 200 Then
+    durum = h.Status
+    If durum = 200 Then
         metin = h.responseText
         AdrestenOku = True
     End If
