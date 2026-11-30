@@ -158,6 +158,27 @@ ApaydinOtomasyon/
 
 ## Kurulum
 
+### Fabrika kurulum paketi (önerilen)
+
+`ApaydinOtomasyon_Kurulum_<sürüm>.zip` flaşla götürülür, bilgisayarda **Tümünü ayıkla** yapılıp `KURULUM.bat` çalıştırılır. Betik (`araclar\kurulum\Kurulum.ps1`):
+
+- Access'i (tam sürüm ya da ücretsiz Access Runtime) bulur; 64 bit için `.accde`, 32 bit için `.accdb` kurar.
+- Programı seçilen klasöre kopyalar (varsayılan `C:\ApaydinOtomasyon`). Klasörde kurulum varsa eski program `Yedek`'e alınır, **Veri klasörüne dokunulmaz**.
+- İstenirse flaştaki yedeği `Veri\ApaydinVeri.accdb` olarak koyar (başka bilgisayardan taşıma).
+- Klasörü Access güvenilen konumlarına ekler, internetten inme işaretini kaldırır, masaüstüne kısayol koyar (kısayol doğrudan program dosyasını gösterir; otomatik güncelleme onu yeni dosyaya çevirir).
+- Geliştirici anahtarı pakete girmez.
+
+Paketi hazırlamak (SurumHazirla.vbs'den sonra):
+
+```
+powershell -ExecutionPolicy Bypass -File araclar\KilavuzPdf.ps1      # docs\kilavuz\kilavuz.html -> PDF (Edge)
+powershell -ExecutionPolicy Bypass -File araclar\KurulumPaketi.ps1   # dagitim\<sürüm>\ApaydinOtomasyon_Kurulum_<sürüm>.zip
+```
+
+Tanıtım, kurulum ve kullanım kılavuzu: [`docs/kilavuz/Apaydin_Otomasyon_Kilavuz.pdf`](docs/kilavuz/Apaydin_Otomasyon_Kilavuz.pdf) (pakete de girer).
+
+### Depodan kurulum
+
 1. Depoyu indirin (**Code → Download ZIP**) ve bir klasöre çıkarın.
 2. `ApaydinOtomasyon.accdb` dosyasını Microsoft Access (2016 / 2019 / 2021 / 365) ile açın.
 3. Sarı güvenlik çubuğu çıkarsa **İçeriği Etkinleştir**'e basın.

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Apaydın Otomasyon - Tanıtım, Kurulum ve Kullanım Kılavuzu</title>
+<!-- PDF: araclar\KilavuzPdf.ps1 bu dosyayı Edge ile Apaydin_Otomasyon_Kilavuz.pdf'e çevirir. -->
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm 16mm; }
+  :root { --zeytin: #4b5a1e; --zeytin2: #6b7f2a; --altin: #c9a227; --krem: #f6f2e4; --yazi: #262a1c; --gri: #6a6d62; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--yazi); font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1, h2, h3 { color: var(--zeytin); line-height: 1.25; }
+  h2 { font-size: 17pt; border-bottom: 2.5px solid var(--altin); padding-bottom: 4px; margin: 0 0 12px; break-after: avoid; }
+  h3 { font-size: 12.5pt; margin: 18px 0 6px; break-after: avoid; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0; padding-left: 22px; }
+  li { margin: 2px 0; }
+  .bolum { break-before: page; }
+  .kapak { height: 255mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+           background: linear-gradient(180deg, var(--krem) 0%, #fff 70%); border: 3px solid var(--zeytin2); border-radius: 6px; }
+  .kapak img { width: 150px; }
+  .kapak h1 { font-size: 30pt; margin: 18px 0 4px; letter-spacing: .5px; }
+  .kapak .alt { font-size: 15pt; color: var(--altin); font-weight: 600; }
+  .kapak .tur { margin-top: 36px; font-size: 13pt; color: var(--gri); }
+  .kapak .imza { margin-top: 70px; font-size: 10.5pt; color: var(--gri); }
+  .kutu { background: var(--krem); border-left: 4px solid var(--altin); padding: 8px 12px; margin: 10px 0; border-radius: 3px; break-inside: avoid; }
+  .uyari { background: #fbeceb; border-left-color: #a4373a; }
+  .resim { text-align: center; margin: 10px 0 4px; break-inside: avoid; }
+  .resim img { max-width: 100%; max-height: 105mm; border: 1px solid #ccc; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+  .resim .yazi { font-size: 9pt; color: var(--gri); margin-top: 3px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9.8pt; break-inside: avoid; }
+  th { background: var(--zeytin2); color: #fff; text-align: left; padding: 5px 7px; }
+  td { border-bottom: 1px solid #ddd; padding: 5px 7px; vertical-align: top; }
+  tr:nth-child(even) td { background: #faf8f0; }
+  code, .tus { font-family: Consolas, monospace; background: #eee9d6; padding: 0 4px; border-radius: 3px; font-size: 9.5pt; }
+  .moduller { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+  .modul { border: 1px solid #d9d3b8; border-radius: 4px; padding: 7px 10px; break-inside: avoid; }
+  .modul b { color: var(--zeytin); }
+  .akis { display: flex; gap: 6px; align-items: center; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
+  .akis span { background: var(--zeytin2); color: #fff; padding: 6px 12px; border-radius: 4px; font-weight: 600; }
+  .akis i { color: var(--altin); font-style: normal; font-size: 16pt; }
+  .icindekiler li { margin: 4px 0; font-size: 11.5pt; }
+</style>
+</head>
+<body>
+
+<!-- KAPAK -->
+<div class="kapak">
+  <img src="../../Gorseller/apaydin_logo.png" alt="Logo">
+  <h1>APAYDIN OTOMASYON</h1>
+  <div class="alt">Zeytinyağı Üretim Otomasyonu</div>
+  <div class="tur">Tanıtım, Kurulum ve Kullanım Kılavuzu<br>Sürüm 3.5.2</div>
+  <div class="imza">Yazılım: Ali Apaydın</div>
+</div>
+
+<!-- İÇİNDEKİLER -->
+<div class="bolum">
+  <h2>İçindekiler</h2>
+  <ol class="icindekiler">
+    <li>Tanıtım</li>
+    <li>Kurulumdan önce</li>
+    <li>Kurulum</li>
+    <li>İlk açılış ve ilk ayarlar</li>
+    <li>Günlük kullanım: Mal Kabul → Üretim → Yağ Teslim</li>
+    <li>Müşteriler, cari, kasa / banka, stok</li>
+    <li>Raporlar</li>
+    <li>Yedekleme ve geri yükleme</li>
+    <li>Güncellemeler ve internet bağlantısı</li>
+    <li>Sorun giderme</li>
+    <li>İletişim</li>
+  </ol>
+</div>
+
+<!-- 1 TANITIM -->
+<div class="bolum">
+  <h2>1. Tanıtım</h2>
+  <p><b>Apaydın Otomasyon</b>, zeytinyağı fabrikalarının sezon boyunca yaptığı tüm işleri tek programda toplar:
+     çiftçiden zeytinin teslim alınması, sıkım, yağın teslimi, sıkım ücreti ya da hakyağı hesabı, müşteri cari hesapları,
+     kasa ve banka, stok ve raporlar.</p>
+
+  <div class="akis"><span>Mal Kabul</span><i>→</i><span>Üretim</span><i>→</i><span>Yağ Teslim</span><i>→</i><span>Cari / Kasa</span><i>→</i><span>Raporlar</span></div>
+
+  <div class="moduller">
+    <div class="modul"><b>Mal Kabul</b><br>Parti no, müşteri, brüt – dara = net kg, bidon numaraları, ödeme tipi (sıkım ücreti / hakyağı), A5 fiş.</div>
+    <div class="modul"><b>Üretim</b><br>Çıkan yağ, randıman, verim; sıkım ücreti cariye borç yazılır, hakyağı stoğa girer.</div>
+    <div class="modul"><b>Yağ Teslim</b><br>Parti özeti, peşin / kısmi tahsilat, nakit / havale / kart, A5 teslim fişi.</div>
+    <div class="modul"><b>Müşteriler ve Cari</b><br>Müşteri kartı, borç / alacak, yürüyen bakiye, müşterinin bidonları.</div>
+    <div class="modul"><b>Kasa / Banka</b><br>Ayrı bakiyeli kasa ve banka hesapları, partiye bağlanan havaleler.</div>
+    <div class="modul"><b>Stok, Alım / Satım</b><br>Ürün kartları, giriş / çıkış / kalan, satışta stok kontrolü.</div>
+    <div class="modul"><b>Raporlar</b><br>Üretim, sıkım ücretleri, bidonlar, teslimler, alacak / borç, ekstre, stok, kasa. Önizleme, PDF, yazıcı.</div>
+    <div class="modul"><b>Kullanıcılar ve Yedek</b><br>Şifreli kullanıcılar, yönetici yetkisi, flaşa tek tıkla yedek, çıkışta yedek hatırlatma.</div>
+  </div>
+
+  <h3>Öne çıkanlar</h3>
+  <ul>
+    <li><b>Sezon takibi:</b> her sezon 1 Eylül'de başlar; listeler ve raporlar sezona göre süzülür.</li>
+    <li><b>Program ve veri ayrı dosyalardır:</b> program güncellenince müşteriler, hareketler ve ayarlar olduğu gibi kalır.</li>
+    <li><b>Otomatik güncelleme:</b> yeni sürüm çıktığında program kendini günceller.</li>
+    <li><b>Güvenli yedek:</b> program açıkken bile flaş belleğe doğrulanmış yedek alınır.</li>
+  </ul>
+
+  <div class="resim"><img src="../ekran-goruntuleri/ana-menu.png" alt="" style="max-height:68mm"><div class="yazi">Ana menü</div></div>
+</div>
+
+<!-- 2 KURULUMDAN ÖNCE -->
+<div class="bolum">
+  <h2>2. Kurulumdan önce</h2>
+  <table>
+    <tr><th style="width:32%">Gereken</th><th>Açıklama</th></tr>
+    <tr><td>İşletim sistemi</td><td>Windows 10 veya Windows 11</td></tr>
+    <tr><td>Microsoft Access</td><td>Access 2016 / 2019 / 2021 / Microsoft 365 <b>ya da</b> Microsoft'un ücretsiz <b>Microsoft 365 Access Runtime</b> programı. 64 bit önerilir.</td></tr>
+    <tr><td>İnternet</td><td>Kurulumdan sonra ilk açılışta ve <b>en az 7 günde bir</b> program internete bağlıyken açılmalıdır (bkz. Bölüm 9).</td></tr>
+    <tr><td>Ekran</td><td>En az 1366 × 768 çözünürlük</td></tr>
+    <tr><td>Yazıcı (isteğe bağlı)</td><td>Fiş ve raporlar A5 boyutundadır; A4 yazıcıda da basılır.</td></tr>
+    <tr><td>Flaş bellek</td><td>Düzenli yedek için önerilir.</td></tr>
+  </table>
+
+  <h3>Bilgisayarda Office / Access yoksa</h3>
+  <ol>
+    <li>Microsoft'un resmî sitesinde <b>"Microsoft 365 Access Runtime"</b> diye aratın (microsoft.com).</li>
+    <li>Türkçe, <b>64 bit</b> sürümü indirip kurun. Ücretsizdir; lisans gerektirmez.</li>
+    <li>Kurulum bitince bu kılavuzdaki 3. bölüme geçin.</li>
+  </ol>
+  <div class="kutu">Kurulum programı Access'in 32 ya da 64 bit olduğunu kendisi anlar ve uygun program dosyasını kurar.</div>
+</div>
+
+<!-- 3 KURULUM -->
+<div class="bolum">
+  <h2>3. Kurulum</h2>
+  <p>Kurulum paketi: <code>ApaydinOtomasyon_Kurulum_3.5.2.zip</code></p>
+  <ol>
+    <li>Zip dosyasını flaştan masaüstüne kopyalayın.</li>
+    <li>Zip dosyasına sağ tıklayın → <b>Tümünü ayıkla</b> → <b>Ayıkla</b>.<br>
+        <i>Zip'i açmadan içindeki dosyayı çalıştırmayın; kurulum dosyaları bulunamaz.</i></li>
+    <li>Açılan klasörde <b>KURULUM.bat</b> dosyasına çift tıklayın.<br>
+        Windows "Bilgisayarınız korundu" derse <b>Ek bilgi → Yine de çalıştır</b>'a basın.</li>
+    <li>Kurulum penceresinde sırasıyla:
+      <table>
+        <tr><th style="width:30%">Soru</th><th>Ne yapmalı</th></tr>
+        <tr><td>Klasör</td><td>Enter'a basın (önerilen: <code>C:\ApaydinOtomasyon</code>). Başka bir yer isterseniz yolunu yazın. <b>Program Files altına kurmayın.</b></td></tr>
+        <tr><td>Yedek dosyası</td><td>Yeni fabrika ya da deneme için <b>Enter</b>. Başka bilgisayardan taşıyorsanız flaştaki yedeğin yolunu yazın (bkz. Bölüm 8).</td></tr>
+        <tr><td>Program şimdi açılsın mı?</td><td><b>E</b> ve Enter.</td></tr>
+      </table>
+    </li>
+  </ol>
+  <h3>Kurulum programının yaptıkları</h3>
+  <ul>
+    <li>Access'i bulur, 64 bit için korumalı <code>.accde</code>, 32 bit için <code>.accdb</code> program dosyasını kurar.</li>
+    <li>Program, görseller ve örnek veri dosyasını kurulum klasörüne kopyalar.</li>
+    <li>Klasörü Access'in <b>güvenilen konumlarına</b> ekler (sarı güvenlik uyarısı çıkmaz).</li>
+    <li>Masaüstüne <b>Apaydın Otomasyon</b> kısayolunu koyar.</li>
+  </ul>
+  <div class="kutu"><b>Yeniden kurulum / onarım:</b> Aynı klasöre tekrar kurulum yapılırsa yalnızca program dosyası yenilenir
+       (eskisi <code>Yedek</code> klasörüne alınır). <b>Veri klasörüne dokunulmaz</b>; müşteriler ve hareketler korunur.</div>
+
+  <h3>Kurulum klasörü</h3>
+  <table>
+    <tr><th style="width:35%">Klasör / dosya</th><th>İçerik</th></tr>
+    <tr><td><code>ApaydinOtomasyon.accde</code></td><td>Program</td></tr>
+    <tr><td><code>Veri\ApaydinVeri.accdb</code></td><td><b>Tüm fabrika verisi</b> (müşteriler, partiler, hareketler, ayarlar)</td></tr>
+    <tr><td><code>Yedek\</code></td><td>Güncelleme ve geri yükleme öncesi otomatik kopyalar</td></tr>
+    <tr><td><code>Raporlar\</code></td><td>PDF olarak kaydedilen raporlar</td></tr>
+    <tr><td><code>Gorseller\</code>, <code>ornek\</code></td><td>Logo ve simgeler, örnek veri dosyası</td></tr>
+  </table>
+</div>
+
+<!-- 4 İLK AÇILIŞ -->
+<div class="bolum">
+  <h2>4. İlk açılış ve ilk ayarlar</h2>
+  <h3>Veri dosyası seçimi</h3>
+  <p>Kurulumda yedek verilmediyse program ilk açılışta veri dosyası olmadığını söyler ve sorar:</p>
+  <table>
+    <tr><th style="width:22%">Düğme</th><th>Anlamı</th></tr>
+    <tr><td><b>Evet</b></td><td><b>Boş veri</b> – yeni fabrika, gerçek kullanım. Yalnızca yönetici, Ana Kasa ve ürün kartları bulunur.</td></tr>
+    <tr><td><b>Hayır</b></td><td><b>Örnek verili deneme</b> – uydurma müşteri ve partilerle programı tanımak için.</td></tr>
+    <tr><td><b>İptal</b></td><td>Var olan bir veri dosyasını seçmek için.</td></tr>
+  </table>
+  <div class="kutu uyari">Gerçek kullanıma başlarken <b>Evet (boş veri)</b> seçin. Örnek verili dosyada çalışmaya başlamayın.</div>
+
+  <h3>İlk giriş</h3>
+  <p>Giriş ekranında profil kartına tıklayıp şifreyi yazın. İlk kurulumda: <b>Yönetici</b>, şifre <code>1234</code>.</p>
+  <div class="resim"><img src="../ekran-goruntuleri/giris.png" alt="" style="max-height:80mm"><div class="yazi">Giriş ekranı</div></div>
+
+  <h3>İlk yapılacaklar (Ayarlar – yalnızca yönetici)</h3>
+  <ol>
+    <li><b>Yönetici Şifresi</b>: <code>1234</code>'ü hemen değiştirin.</li>
+    <li><b>Firma Bilgileri</b>: firma adı, telefon, adres (tüm başlık ve raporlarda görünür).</li>
+    <li><b>Hakyağı oranı</b> (varsayılan %12) ve <b>1 kg yağ fiyatı</b>; <b>aktif sezon</b>.</li>
+    <li><b>Kasa ve banka hesapları</b>: hesap adı, tür, banka, IBAN.</li>
+    <li><b>Kullanıcılar</b>: çalışanlar için kullanıcı ve şifre tanımlayın.</li>
+    <li>İlk <b>yedeği</b> alın (Bölüm 8).</li>
+  </ol>
+  <div class="resim"><img src="../ekran-goruntuleri/ayarlar.png" alt=""><div class="yazi">Ayarlar</div></div>
+</div>
+
+<!-- 5 GÜNLÜK KULLANIM -->
+<div class="bolum">
+  <h2>5. Günlük kullanım</h2>
+  <p>Tüm ekranlarda düğmeler aynıdır: <b>Yeni Kayıt, Kaydet, Güncelle, Sil, Temizle, Kapat</b>.
+     Kayıtlı bir kaydı değiştirmek için listede <b>çift tıklayın</b>, değiştirin, <b>Güncelle</b>'ye basın.</p>
+
+  <h3>5.1 Mal Kabul – zeytin girişi</h3>
+  <ol>
+    <li><b>Yeni Kayıt</b>. Parti No sezona göre önerilir (değiştirilebilir).</li>
+    <li>Müşteriyi seçin. Listede yoksa <b>+ Yeni</b> ile ekrandan çıkmadan ekleyin (ad, baba adı, telefon).</li>
+    <li>Zeytin cinsi / özelliği, <b>Brüt Kg</b> ve <b>Dara Kg</b> – net kg kendiliğinden hesaplanır.</li>
+    <li><b>Ödeme Tipi</b>: <i>Sıkım Ücreti</i> (para) veya <i>Hakyağı</i> (yağdan pay).</li>
+    <li><b>Bidonlar</b>: <code>11, 12, 13</code> ya da aralıkla <code>11-14 16</code>. Başka partide bekleyen bidon varsa uyarı verilir.</li>
+    <li><b>Kaydet</b>, sonra gerekirse <b>Fiş Yazdır</b> (A5).</li>
+  </ol>
+  <div class="resim"><img src="../ekran-goruntuleri/mal-kabul.png" alt=""><div class="yazi">Mal Kabul</div></div>
+</div>
+
+<div class="bolum">
+  <h3>5.2 Üretim – sıkım</h3>
+  <ol>
+    <li>Listeden partiyi seçin, <b>sıkım tarihi</b> ve <b>çıkan yağ</b> miktarını girin.</li>
+    <li>Randıman ve verim (kaç kg zeytinden 1 kg yağ) kendiliğinden hesaplanır.</li>
+    <li><b>Sıkım Ücreti</b> seçilmişse ücret müşterinin carisine borç yazılır:<br>
+        <code>çıkan yağ × hakyağı oranı × 1 kg yağ fiyatı</code> (ör. 240 kg × %12 × 200 TL = 5.760 TL).</li>
+    <li><b>Hakyağı</b> seçilmişse ücret yazılmaz; <code>çıkan yağ × oran</code> kadar yağ fabrika stoğuna girer.</li>
+  </ol>
+  <div class="kutu">Oran ve fiyat kayıt anında partiye kopyalanır; Ayarlar sonradan değişse de eski partiler etkilenmez.</div>
+  <div class="resim"><img src="../ekran-goruntuleri/uretim.png" alt=""><div class="yazi">Üretim</div></div>
+</div>
+
+<div class="bolum">
+  <h3>5.3 Yağ Teslim</h3>
+  <ol>
+    <li>Partiyi seçin; özet görünür: gelen zeytin, çıkan yağ, hakyağı, kalan net yağ, ücret, tahsil edilen, kalan borç.</li>
+    <li><b>Tahsilat</b>: Tahsil Edilmedi / Peşin / Kısmi (kısmide tutarı yazın; kalanı borç olarak durur).</li>
+    <li><b>Yöntem</b>: Nakit / Havale / Kart ve işlenecek kasa veya banka hesabı.</li>
+    <li>Teslim alan kişiyi yazıp <b>Kaydet</b>; <b>A5 teslim fişi</b> imza alanlarıyla basılır.</li>
+  </ol>
+  <div class="kutu">Yanlış teslimde <b>Teslimi Geri Al</b> kullanılır; parti yeniden teslim bekler.</div>
+  <div class="resim"><img src="../ekran-goruntuleri/teslim.png" alt=""><div class="yazi">Yağ Teslim</div></div>
+</div>
+
+<!-- 6 CARİ KASA STOK -->
+<div class="bolum">
+  <h2>6. Müşteriler, cari, kasa / banka, stok</h2>
+  <ul>
+    <li><b>Müşteriler</b>: TCKN/VKN, ad soyad, baba adı, telefon, adres, banka, IBAN, açılış bakiyesi.</li>
+    <li><b>Cari Hareketler</b>: müşterinin borç / alacak hareketleri, yürüyen bakiye ve bidonları.</li>
+    <li><b>Kasa / Banka</b>: her hesabın bakiyesi ayrı tutulur. Sonradan gelen <b>havale bir partiye bağlanabilir</b>; tutar partinin kalan borcundan düşer.</li>
+    <li><b>Ürün Kartları ve Stok Hareketleri</b>: ürün bazında giriş / çıkış / kalan. Hakyağı stoğu otomatik oluşur.</li>
+    <li><b>Alım / Satım</b>: yağ ve ürün alım-satımı; stok yetersizse uyarı verilir.</li>
+    <li><b>Personel</b>: çalışan bilgileri.</li>
+  </ul>
+  <div class="resim"><img src="../ekran-goruntuleri/kasa.png" alt=""><div class="yazi">Kasa / Banka</div></div>
+</div>
+
+<!-- 7 RAPORLAR -->
+<div class="bolum">
+  <h2>7. Raporlar</h2>
+  <p>Sezon veya tarih aralığı seçin (Bugün / Bu Hafta / Bu Ay / Bu Yıl kısayolları), gerekirse müşteri / ürün / durum süzün,
+     sonra <b>Önizle</b>, <b>PDF Kaydet</b> veya <b>Yazdır (A5)</b>. PDF'ler kurulum klasöründeki <code>Raporlar</code> klasörüne kaydedilir.</p>
+  <table>
+    <tr><th style="width:32%">Rapor</th><th>İçerik</th></tr>
+    <tr><td>Üretim Raporu</td><td>Gelen zeytin, çıkan yağ, randıman, hakyağı, ücretler</td></tr>
+    <tr><td>Sıkım Ücretleri</td><td>Parti bazında yağ, ücret, tahsil edilen, kalan</td></tr>
+    <tr><td>Müşteri Bidonları</td><td>Teslim edilen / bekleyen bidonlar</td></tr>
+    <tr><td>Yağ Teslimleri</td><td>Teslim alan, teslim eden, miktarlar</td></tr>
+    <tr><td>Alacaklar ve Borçlar</td><td>Seçilen tarih itibarıyla cari bakiyeler</td></tr>
+    <tr><td>Cari Hesap Ekstresi</td><td>Devir, borç, alacak, yürüyen bakiye</td></tr>
+    <tr><td>Stok Hareketleri</td><td>Ürün bazında devir, giriş, çıkış, kalan</td></tr>
+    <tr><td>Kasa Raporu</td><td>Hesap bazında devir, tahsilat, ödeme, bakiye</td></tr>
+  </table>
+
+  <!-- 8 YEDEK -->
+  <h2 style="margin-top:22px">8. Yedekleme ve geri yükleme</h2>
+  <div class="kutu uyari"><b>Bilgisayar bozulursa veriyi yalnızca yedek kurtarır.</b> Her gün iş bitiminde flaş belleğe yedek alın.</div>
+  <h3>Yedek alma</h3>
+  <ul>
+    <li><b>Ayarlar → Yedek Al</b>: takılı flaş bellekler listelenir; birini seçin (ya da <b>Klasör Seç</b>).
+        Yedek, <code>ApaydinOtomasyon_Yedek</code> klasörüne tarih-saatli adla yazılır; eski yedekler silinmez.</li>
+    <li><b>Çıkışta</b> (Çıkış düğmesi ya da pencerenin X'i) program sorar: <b>Evet, Çık / Yedek Alıp Kapat / Hayır</b>.
+        <i>Yedek Alıp Kapat</i> yedek ekranını açar, yedek alınınca program kapanır. Son yedeğin tarihi bu ekranda görünür.</li>
+    <li>Yedek program açıkken de güvenle alınır; dosya doğrulanarak yazılır.</li>
+  </ul>
+  <h3>Geri yükleme (Ayarlar → Yedekten Geri Yükle, yönetici)</h3>
+  <p>Flaşlar ve klasörler taranır, en güncel yedek önerilir. Mevcut veri silinmez, <code>Yedek</code> klasörüne taşınır; program yeniden başlar.</p>
+  <h3>Başka bilgisayara taşıma</h3>
+  <ol>
+    <li>Yeni bilgisayara kurulum paketini kurun; <b>Yedek dosyası</b> sorusunda flaştaki en güncel yedeğin yolunu yazın.</li>
+    <li>Ya da programı örnek veriyle açıp <b>Ayarlar → Yedekten Geri Yükle</b> ile flaştaki yedeği seçin.</li>
+  </ol>
+</div>
+
+<!-- 9 GÜNCELLEME / İNTERNET -->
+<div class="bolum">
+  <h2>9. Güncellemeler ve internet bağlantısı</h2>
+  <h3>Otomatik güncelleme</h3>
+  <ul>
+    <li>Program her açılışta yeni sürüm olup olmadığına bakar. Yeni sürüm varsa indirir, doğrular ve kurar; program kapanıp yeni sürümle yeniden açılır.</li>
+    <li>Güncellemede <b>veriler korunur</b>; eski program dosyası <code>Yedek</code> klasörüne alınır. Sorun çıkarsa eski sürüm kendiliğinden geri gelir.</li>
+    <li>Sürüm, ana menünün sol altında ve <b>Ayarlar → Güncelleme</b> ekranında görünür. Buradan elle de denetlenebilir.</li>
+    <li>Antivirüs güncellemeyi engellerse kurulum klasörünü antivirüste dışlamalara ekleyin (Ayarlar → Güncelleme ve Güvenlik Bilgisi).</li>
+  </ul>
+  <h3>Kullanım kontrolü</h3>
+  <ul>
+    <li>Program açılışta internet üzerinden kullanım durumunu kontrol eder. İnternet yoksa açılış beklemez; son kontrol geçerli sayılır.</li>
+    <li><b>Program en az 7 günde bir internete bağlıyken açılmalıdır.</b> 7 günden uzun süre kontrol yapılamazsa giriş durur;
+        internet bağlanınca <b>Tekrar Dene</b> ile açılır.</li>
+    <li>Her kurulumun bir <b>lisans kodu</b> vardır (ör. <code>AO-7K3M9P</code>): Ayarlar → Kullanım Durumu'nda ve kilit ekranında görünür. Destek isterken bu kodu iletin.</li>
+    <li>Program kullanıma kapalıysa yalnızca uyarı, iletişim bilgisi, <b>Tekrar Dene</b>, <b>Yedek Al</b> ve <b>Çıkış</b> görünür.
+        <b>Verinizin yedeğini her zaman alabilirsiniz.</b></li>
+  </ul>
+  <div class="resim"><img src="../ekran-goruntuleri/kilit.png" alt="" style="max-height:85mm"><div class="yazi">Kullanıma kapalı ekranı</div></div>
+</div>
+
+<!-- 10 SORUN GİDERME -->
+<div class="bolum">
+  <h2>10. Sorun giderme</h2>
+  <table>
+    <tr><th style="width:38%">Belirti</th><th>Çözüm</th></tr>
+    <tr><td>KURULUM.bat "Önce zip dosyasını çıkarın" diyor</td><td>Zip'e sağ tık → Tümünü ayıkla; çıkan klasördeki KURULUM.bat'ı çalıştırın.</td></tr>
+    <tr><td>"Access bulunamadı"</td><td>Office/Access ya da ücretsiz Access Runtime kurun (Bölüm 2), kurulumu tekrarlayın.</td></tr>
+    <tr><td>Windows "Bilgisayarınız korundu" uyarısı</td><td>Ek bilgi → Yine de çalıştır.</td></tr>
+    <tr><td>Sarı güvenlik çubuğu / "makrolar engellendi"</td><td>KURULUM.bat'ı aynı klasöre yeniden çalıştırın (güvenilen konumu tekrar ekler). Programı masaüstü kısayolundan açın.</td></tr>
+    <tr><td>"Program şu anda açık görünüyor"</td><td>Programı kapatın; açık kalmış Access penceresi varsa kapatın ya da bilgisayarı yeniden başlatın.</td></tr>
+    <tr><td>Kullanıma kapalı / 7 gün uyarısı</td><td>İnterneti kontrol edip <b>Tekrar Dene</b>'ye basın. Devam ederse lisans kodunuzla yazılımcıya ulaşın.</td></tr>
+    <tr><td>Güncelleme yapılamadı</td><td>Antivirüs dışlaması ekleyin; programı yeniden açın. Program eski sürümle çalışmaya devam eder.</td></tr>
+    <tr><td>Şifre unutuldu</td><td>Kullanıcı şifresini yönetici Kullanıcılar ekranından yeniler. Yönetici şifresi için yazılımcıya ulaşın.</td></tr>
+    <tr><td>Bilgisayar değişti / bozuldu</td><td>Bölüm 8 – Başka bilgisayara taşıma.</td></tr>
+  </table>
+
+  <!-- 11 İLETİŞİM -->
+  <h2 style="margin-top:24px">11. İletişim</h2>
+  <div class="kutu">
+    <b>Yazılım ve destek:</b> Ali Apaydın<br>
+    Telefon: 0553 605 35 00<br>
+    E-posta: apaydin.a@gmail.com<br>
+    <span style="color:var(--gri)">Destek isterken lisans kodunuzu (Ayarlar → Kullanım Durumu) ve program sürümünü belirtin.</span>
+  </div>
+</div>
+
+</body>
+</html>
