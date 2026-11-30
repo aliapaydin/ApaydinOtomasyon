@@ -110,8 +110,15 @@ Hata:
 End Function
 
 ' Program açılışında çağrılır. False dönerse program kapatılmalıdır.
+' Program kendi klasöründe Veri\ApaydinVeri.accdb varsa her zaman onu kullanır;
+' bağlı tablolar başka bir dosyayı gösteriyor olsa bile (ör. paketin hazırlandığı
+' bilgisayardaki yol) önce oraya yeniden bağlanır.
 Public Function VeriBaglantisiHazir() As Boolean
-    Dim yol As String
+    Dim yol As String, varsayilan As String
+    varsayilan = VarsayilanVeriYolu()
+    If DosyaVar(varsayilan) And StrComp(VeriYolu(), varsayilan, vbTextCompare) <> 0 Then
+        If Not TablolariBagla(varsayilan) Then Exit Function
+    End If
     If Not BaglantiSaglam() Then
         yol = VarsayilanVeriYolu()
         ' İlk açılış: veri dosyası yoksa boş (gerçek kullanım) ya da örnek verili dosya oluştur
