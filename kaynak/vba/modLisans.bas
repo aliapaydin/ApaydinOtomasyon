@@ -6,11 +6,11 @@ Option Explicit
 ' -------------------------------------------------------------
 ' Program her açılışta (ve oturum kapatılıp giriş ekranına
 ' dönüldüğünde) apaydin_otomasyon/lisans.txt dosyasını okur:
-'   1. Herkese açık aliapaydin/app_durum deposundan, anahtarsız.
-'   2. Orada yoksa (geçiş dönemi) eski gizli aliapaydin/app_licenses
-'      deposundan, okuma anahtarıyla. Tüm kurulumlar 3.5'e geçip eski
-'      anahtar GitHub'da iptal edilince bu adım kendiliğinden devre dışı
-'      kalır ve sonraki sürümde koddan silinir.
+'   1. Herkese açık aliapaydin/app_licenses deposundan, anahtarsız.
+'   2. Okunamazsa (depo henüz gizliyse) aynı depodan eski okuma
+'      anahtarıyla. Tüm kurulumlar 3.5'e geçip eski anahtar GitHub'da
+'      iptal edilince bu adım kendiliğinden devre dışı kalır ve sonraki
+'      sürümde koddan silinir.
 ' Dosyayı okumak gizli değildir; programı kapatma / güncelleme yayınlama
 ' yetkisi dosyayı DEĞİŞTİREBİLEN GitHub hesabındadır. Bu yüzden dosyaya
 ' müşteri adı veya kişisel not yazılmaz, yalnızca kurulum kodları yazılır.
@@ -36,8 +36,7 @@ Option Explicit
 ' bu özetten anahtar üretilemez.
 ' =============================================================
 
-Private Const ACIK_DEPO As String = "aliapaydin/app_durum"      ' herkese açık, anahtarsız okunur
-Private Const DEPO As String = "aliapaydin/app_licenses"       ' eski gizli depo (geçiş dönemi)
+Private Const DEPO As String = "aliapaydin/app_licenses"       ' herkese açık; anahtarsız okunur
 Private Const DOSYA As String = "apaydin_otomasyon/lisans.txt"
 Private Const DAL As String = "main"
 Private Const ANAHTAR_DOSYASI As String = "gelistirici.anahtar"
@@ -173,15 +172,15 @@ Private Function UzakMetin(ByRef metin As String) As Boolean
 End Function
 
 ' Durum dosyasını okur (lisans.txt; güncelleme bildirimi surum.txt de bunu kullanır).
-' Sıra: açık depo (API, sonra raw) anahtarsız -> eski gizli depo anahtarla.
+' Sıra: anahtarsız (API, sonra raw) -> aynı depo eski anahtarla (depo gizliyken / geçiş dönemi).
 ' İlk adresten hiç yanıt gelmezse (internet yok) diğerleri denenmez, açılış uzamaz.
 Public Function GizliDosyaOku(ByVal yol As String, ByRef metin As String) As Boolean
     Dim durum As Long
-    If AdrestenOku("https://api.github.com/repos/" & ACIK_DEPO & "/contents/" & yol & "?ref=" & DAL, _
+    If AdrestenOku("https://api.github.com/repos/" & DEPO & "/contents/" & yol & "?ref=" & DAL, _
                    "application/vnd.github.raw", False, metin, durum) Then GizliDosyaOku = True: Exit Function
     If durum = 0 Then Exit Function
-    If AdrestenOku("https://raw.githubusercontent.com/" & ACIK_DEPO & "/" & DAL & "/" & yol, "", False, metin, durum) Then GizliDosyaOku = True: Exit Function
-    ' Geçiş dönemi: eski gizli depo
+    If AdrestenOku("https://raw.githubusercontent.com/" & DEPO & "/" & DAL & "/" & yol, "", False, metin, durum) Then GizliDosyaOku = True: Exit Function
+    ' Geçiş dönemi: eski okuma anahtarıyla
     If AdrestenOku("https://api.github.com/repos/" & DEPO & "/contents/" & yol & "?ref=" & DAL, _
                    "application/vnd.github.raw", True, metin, durum) Then GizliDosyaOku = True: Exit Function
     If AdrestenOku("https://raw.githubusercontent.com/" & DEPO & "/" & DAL & "/" & yol, "", True, metin, durum) Then GizliDosyaOku = True

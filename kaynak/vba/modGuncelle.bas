@@ -5,9 +5,9 @@ Option Explicit
 ' OTOMATİK GÜNCELLEME   (form: frm_GuncellemeBilgi)
 ' -------------------------------------------------------------
 ' Program her açılışta apaydin_otomasyon/surum.txt bildirimini okur;
-' lisans dosyasıyla aynı yoldan (modLisans.GizliDosyaOku): önce açık
-' app_durum deposundan anahtarsız, geçiş döneminde eski app_licenses
-' deposundan. Sahte sürüm kurulamaz: indirilen zip, bu dosyadaki
+' lisans dosyasıyla aynı yoldan (modLisans.GizliDosyaOku): açık
+' app_licenses deposundan anahtarsız, olmazsa geçiş döneminde eski
+' okuma anahtarıyla. Sahte sürüm kurulamaz: indirilen zip, bu dosyadaki
 ' SHA-256 ile doğrulanır ve dosyayı yalnızca depo sahibi değiştirebilir.
 '
 '   SURUM / ADRES / SHA256 / ZORUNLU / NOTLAR          herkese açık sürüm
