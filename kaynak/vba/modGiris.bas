@@ -362,6 +362,7 @@ Public Function MenuYukle()
     frm!btnAyarlar.Visible = OturumAdmin Or TestModu
     frm!lblOturum.Caption = OturumBilgisi()
     frm!lblSezon.Caption = "Aktif sezon: " & AktifSezon()
+    frm!lblAltBilgi.Caption = "Sürüm " & URUN_SURUM & "  •  Geliştirici: " & GELISTIRICI
     BaslikYenile
     SeridiGizle
 End Function

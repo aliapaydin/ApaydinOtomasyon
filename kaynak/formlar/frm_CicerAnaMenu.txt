@@ -1936,7 +1936,7 @@ Begin Form
                     FontSize =10
                     ForeColor =6584440
                     Name ="lblAltBilgi"
-                    Caption ="Sürüm 3.0  •  Geliştirici: Ali Apaydın"
+                    Caption ="Geliştirici: Ali Apaydın"
                     FontName ="Segoe UI"
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1

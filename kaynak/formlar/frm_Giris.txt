@@ -18071,7 +18071,7 @@ Begin Form
                     FontSize =9
                     ForeColor =8565418
                     Name ="lblAlt"
-                    Caption ="Sürüm 3.0   •   Geliştirici: Ali Apaydın"
+                    Caption ="Geliştirici: Ali Apaydın"
                     FontName ="Segoe UI"
                     Tag ="tema"
                     GUID = Begin
