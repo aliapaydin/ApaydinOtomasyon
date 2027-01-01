@@ -182,6 +182,51 @@ Hata:
     Mesaj "Müşteri açılamadı: " & Err.Description, vbExclamation
 End Function
 
+' ---------------------------------------------------------------
+' Müşteri listesi araması: ad soyad, baba adı, telefon veya TCKN/VKN
+' içinde geçen metni arar; yazdıkça liste süzülür.
+' Türkçe harf farkı (ı/i, ş/s...) ve telefondaki boşluk / tire
+' aramayı etkilemez.
+' ---------------------------------------------------------------
+Private Function SadeceRakam(ByVal s As String) As String
+    Dim i As Long, c As String
+    For i = 1 To Len(s)
+        c = Mid$(s, i, 1)
+        If c >= "0" And c <= "9" Then SadeceRakam = SadeceRakam & c
+    Next
+End Function
+
+Public Function MusteriAra()
+    On Error GoTo Hata
+    Dim frm As Form, s As String, k As String, rakam As String, c As Variant
+    Set frm = F()
+    s = Trim$(AramaMetni(frm, "txtMusteriAra"))
+    For Each c In Array("[", "]", "*", "?", "#", """", "'", "|")
+        s = Replace(s, c, "")
+    Next
+    If s = "" Then
+        frm!lstMusteriler.RowSource = "SELECT * FROM qry_MusteriOzet;"
+    Else
+        k = "Sade(AdSoyad) Like '*" & Sade(s) & "*' OR Sade(BabaAdi) Like '*" & Sade(s) & "*'" & _
+            " OR TCKN_VKN Like '*" & s & "*' OR Telefon Like '*" & s & "*'"
+        rakam = SadeceRakam(s)
+        If Len(rakam) >= 3 Then
+            k = k & " OR Replace(Replace(Replace(Replace(Nz(Telefon,''),' ',''),'-',''),'(',''),')','') Like '*" & rakam & "*'"
+        End If
+        frm!lstMusteriler.RowSource = "SELECT * FROM qry_MusteriOzet WHERE MusteriID IN " & _
+            "(SELECT MusteriID FROM tbl_Musteri WHERE " & k & ") ORDER BY [Ad Soyad / Ünvan];"
+    End If
+    frm!lblMusteriAraSonuc.Caption = IIf(s = "", "", frm!lstMusteriler.ListCount - 1 & " kayıt bulundu")
+    Exit Function
+Hata:
+    Mesaj "Arama hatası: " & Err.Description, vbExclamation
+End Function
+
+Public Function MusteriAramaTemizle()
+    F().Controls("txtMusteriAra").Value = Null
+    MusteriAra
+End Function
+
 ' Alt bölümdeki cari hareket ve bidon listelerini seçili müşteriye göre süzer
 Public Function MusteriCariYenile()
     On Error Resume Next
@@ -276,6 +321,12 @@ Public Function CariListedenSec()
     Set frm = F()
     id = ListeID(frm!lstCari)
     If id = 0 Then Exit Function
+    If id < 0 Then
+        ' Listede üretimin hakyağı kaydı (stok hareketi) olarak gösterilen satır
+        Mesaj "Bu satır, üretimde ayrılan hakyağı kaydıdır; sadece bilgi içindir." & vbCrLf & _
+              "Değiştirmek için Üretim ekranından partiyi düzeltin."
+        Exit Function
+    End If
     Set rs = CurrentDb.OpenRecordset("SELECT * FROM tbl_CariHareket WHERE CariHareketID=" & id, dbOpenSnapshot)
     If rs.EOF Then rs.Close: Exit Function
     If Nz(frm!txtMusteriID, 0) <> rs!musteriID Then MusteriYukle rs!musteriID

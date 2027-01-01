@@ -932,7 +932,7 @@ Begin Form
                     ColumnHeads = NotDefault
                     OverlapFlags =85
                     IMESentenceMode =3
-                    ColumnCount =12
+                    ColumnCount =13
                     Left =300
                     Top =8050
                     Width =10200
@@ -944,7 +944,7 @@ Begin Form
                     Name ="lstCari"
                     RowSourceType ="Table/Query"
                     RowSource ="SELECT * FROM qry_CariEkstre WHERE 1=0; "
-                    ColumnWidths ="0;1100;0;1600;600;1300;2300;1100;1100;1100;900;0"
+                    ColumnWidths ="0;950;0;1300;550;1150;850;1500;800;1000;1000;1000;0"
                     OnDblClick ="=CariListedenSec()"
                     FontName ="Segoe UI"
                     GUID = Begin
@@ -1885,6 +1885,101 @@ Begin Form
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
                     TabIndex =30
+                End
+                Begin Label
+                    OverlapFlags =85
+                    Left =8900
+                    Top =3330
+                    Width =450
+                    Height =300
+                    FontSize =10
+                    ForeColor =1520430
+                    Name ="lblMusteriAra"
+                    Caption ="Ara"
+                    FontName ="Segoe UI"
+                    ThemeFontIndex =-1
+                    ForeThemeColorIndex =-1
+                End
+                Begin TextBox
+                    OverlapFlags =85
+                    IMESentenceMode =3
+                    Left =9400
+                    Top =3295
+                    Width =3900
+                    Height =330
+                    FontSize =10
+                    FontWeight =700
+                    BorderColor =8435888
+                    ForeColor =1520430
+                    Name ="txtMusteriAra"
+                    AfterUpdate ="=MusteriAra()"
+                    OnChange ="=MusteriAra()"
+                    FontName ="Segoe UI"
+                    BackThemeColorIndex =-1
+                    BorderThemeColorIndex =-1
+                    ThemeFontIndex =-1
+                    ForeThemeColorIndex =-1
+                    TabIndex =31
+                End
+                Begin CommandButton
+                    OverlapFlags =85
+                    Left =13400
+                    Top =3295
+                    Width =1100
+                    Height =330
+                    FontSize =9
+                    FontWeight =700
+                    ForeColor =16777215
+                    Name ="btnMusteriAraTemizle"
+                    Caption ="Temizle"
+                    OnClick ="=MusteriAramaTemizle()"
+                    FontName ="Segoe UI"
+                    ForeThemeColorIndex =-1
+                    Gradient =0
+                    BackColor =6058096
+                    BackThemeColorIndex =-1
+                    BorderColor =4741722
+                    BorderThemeColorIndex =-1
+                    ThemeFontIndex =-1
+                    HoverColor =7506056
+                    HoverThemeColorIndex =-1
+                    PressedColor =4741722
+                    PressedThemeColorIndex =-1
+                    HoverForeColor =16777215
+                    HoverForeThemeColorIndex =-1
+                    PressedForeColor =16777215
+                    PressedForeThemeColorIndex =-1
+                    TabIndex =32
+                End
+                Begin Label
+                    OverlapFlags =85
+                    Left =9400
+                    Top =3660
+                    Width =3300
+                    Height =260
+                    FontSize =8
+                    ForeColor =6584440
+                    Name ="lblMusteriAraIpucu"
+                    Caption ="Ad, telefon, baba adı veya TCKN"
+                    FontName ="Segoe UI"
+                    ThemeFontIndex =-1
+                    ForeThemeColorIndex =-1
+                End
+                Begin Label
+                    OverlapFlags =85
+                    TextAlign =3
+                    Left =12700
+                    Top =3660
+                    Width =1800
+                    Height =260
+                    FontSize =8
+                    FontWeight =700
+                    ForeColor =2597577
+                    Name ="lblMusteriAraSonuc"
+                    Caption =""
+                    FontName ="Segoe UI"
+                    ThemeFontIndex =-1
+                    ForeThemeColorIndex =-1
                 End
             End
         End

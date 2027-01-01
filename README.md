@@ -11,7 +11,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Microsoft%20Access-VBA-A4373A?logo=microsoftaccess&logoColor=white" alt="Access">
-  <img src="https://img.shields.io/badge/sürüm-3.6-6B7F2A" alt="Sürüm">
+  <img src="https://img.shields.io/badge/sürüm-3.7-6B7F2A" alt="Sürüm">
   <img src="https://img.shields.io/badge/dil-Türkçe-C9A227" alt="Türkçe">
 </p>
 
@@ -28,6 +28,15 @@
 | ![Teslim](docs/ekran-goruntuleri/teslim.png) | ![Kasa](docs/ekran-goruntuleri/kasa.png) |
 | **Ayarlar** | **Kullanıma kapalı** |
 | ![Ayarlar](docs/ekran-goruntuleri/ayarlar.png) | ![Kilit](docs/ekran-goruntuleri/kilit.png) |
+
+## Sürüm 3.7
+
+Fabrikadan gelen istekler:
+- **Müşteri araması.** Müşteri Yönetimi'nde listenin üstünde **Ara** kutusu: ad soyad, telefon, baba adı veya TCKN / VKN'nin herhangi bir kısmı yazıldıkça liste süzülür. Türkçe harf farkı (ı/i, ş/s...) ve telefondaki boşluk / tire aramayı etkilemez; bulunan kayıt sayısı kutunun altında görünür.
+- **Ürün kartlarında giriş / çıkış.** Ürün / Stok Kartları listesinde açılış stoğunun yanında **Toplam Giriş**, **Toplam Çıkış** ve **Mevcut Stok** sütunları var.
+- **Cari hareketlerde hakyağı.** Müşterinin üretimde ayrılan hakyağı kayıtları da cari hareket listesinde (**Hakyağı Kg** sütununda) görünür. Yeni **Tür** sütunu ve süzgeci: Sıkım Ücreti, Hakyağı, Nakit, Banka, Alım/Satım, Manuel. Aynı liste Müşteri Yönetimi'nde de kullanılır.
+- **Raporlarda #### yok.** Üretim, Sıkım Ücretleri, Alacaklar ve Borçlar, Cari Ekstre, Kasa, Stok ve Teslim raporlarında tutar ve miktar sütunları yüz milyonlu tutarları gösterecek kadar genişletildi. Müşteri, açıklama gibi metin sütunları sığmazsa alt satıra sarılır.
+- **Uzun bidon listeleri.** Yağ Teslim fişinde bidonlar kendi satırında, sayfa genişliğinde ve gerektiğinde birkaç satıra sarılarak yazılır; Mal Kabul fişinde de tamamı görünür. Mal Kabul, Üretim ve Yağ Teslim ekranlarındaki bidon kutuları çok satırlı ve kaydırılabilir.
 
 ## Sürüm 3.6
 

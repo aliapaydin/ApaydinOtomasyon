@@ -842,8 +842,8 @@ Begin Form
                     Height =300
                     FontSize =10
                     ForeColor =1520430
-                    Name ="lblBidonlar"
-                    Caption ="Bidonlar"
+                    Name ="lblDurum"
+                    Caption ="Durum"
                     FontName ="Segoe UI"
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
@@ -861,7 +861,7 @@ Begin Form
                     BackColor =13691116
                     BorderColor =8435888
                     ForeColor =1520430
-                    Name ="txtBidonlar"
+                    Name ="txtDurum"
                     FontName ="Segoe UI"
                     BackThemeColorIndex =-1
                     BorderThemeColorIndex =-1
@@ -877,8 +877,8 @@ Begin Form
                     Height =300
                     FontSize =10
                     ForeColor =1520430
-                    Name ="lblDurum"
-                    Caption ="Durum"
+                    Name ="lblBidonlar"
+                    Caption ="Bidonlar"
                     FontName ="Segoe UI"
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
@@ -886,18 +886,20 @@ Begin Form
                 Begin TextBox
                     Locked = NotDefault
                     TabStop = NotDefault
+                    ScrollBars =2
                     OverlapFlags =85
                     IMESentenceMode =3
                     Left =2000
                     Top =3770
                     Width =3000
-                    Height =330
+                    Height =560
                     FontSize =10
                     BackColor =13691116
                     BorderColor =8435888
                     ForeColor =1520430
-                    Name ="txtDurum"
+                    Name ="txtBidonlar"
                     FontName ="Segoe UI"
+                    EnterKeyBehavior = NotDefault
                     BackThemeColorIndex =-1
                     BorderThemeColorIndex =-1
                     ThemeFontIndex =-1

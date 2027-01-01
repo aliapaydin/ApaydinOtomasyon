@@ -676,7 +676,7 @@ Begin Form
                     ColumnHeads = NotDefault
                     OverlapFlags =85
                     IMESentenceMode =3
-                    ColumnCount =10
+                    ColumnCount =12
                     Left =300
                     Top =3550
                     Width =13400
@@ -688,7 +688,7 @@ Begin Form
                     Name ="lstUrunler"
                     RowSourceType ="Table/Query"
                     RowSource ="SELECT * FROM qry_UrunDurum; "
-                    ColumnWidths ="0;900;2600;700;1000;1100;1100;1000;1200;700"
+                    ColumnWidths ="0;800;2300;650;900;1050;1050;850;1050;1050;1150;600"
                     OnDblClick ="=UrunListedenSec()"
                     FontName ="Segoe UI"
                     GUID = Begin

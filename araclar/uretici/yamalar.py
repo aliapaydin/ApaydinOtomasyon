@@ -86,6 +86,56 @@ def raporlar():
     yaz('frm_Raporlar', s)
 
 
+def musteri_arama():
+    """3.7: müşteri listesinin üstüne yazdıkça süzen arama kutusu"""
+    s = oku('frm_CicerMusteri')
+    if 'txtMusteriAra' not in s:
+        f = g.Form('x', 'x', 100, 100)
+        f.etiket('lblMusteriAra', 'Ara', 8900, 3330, 450)
+        f.kutu('txtMusteriAra', 9400, 3295, 3900, degisince='=MusteriAra()', sonra='=MusteriAra()', kalin=True)
+        f.dugme('btnMusteriAraTemizle', 'Temizle', 13400, 3295, 1100, h=330, tik='=MusteriAramaTemizle()',
+                stil='gri', boyut=9)
+        f.etiket('lblMusteriAraIpucu', 'Ad, telefon, baba adı veya TCKN', 9400, 3660, 3300, h=260,
+                 boyut=8, renk=g.GRI_METIN)
+        f.etiket('lblMusteriAraSonuc', '', 12700, 3660, 1800, h=260, boyut=8, kalin=True, renk=g.ALTIN, hiza=3,
+                 kontrol=False)
+        s = ekle(s, f)
+    # Cari hareket listesi: yeni Tür ve Hakyağı Kg sütunları (qry_CariEkstre)
+    s = ozellik(s, 'lstCari', 'ColumnCount', 13)
+    s = ozellik(s, 'lstCari', 'ColumnWidths', '"0;950;0;1300;550;1150;850;1500;800;1000;1000;1000;0"')
+    yaz('frm_CicerMusteri', s)
+
+
+def urun_stok():
+    """3.7: ürün kartlarında toplam giriş / çıkış sütunları (qry_UrunDurum)"""
+    s = oku('frm_CicerUrun')
+    s = ozellik(s, 'lstUrunler', 'ColumnCount', 12)
+    s = ozellik(s, 'lstUrunler', 'ColumnWidths', '"0;800;2300;650;900;1050;1050;850;1050;1050;1150;600"')
+    yaz('frm_CicerUrun', s)
+
+
+def cari_tur():
+    """3.7: cari hareketlerde Tür süzgeci (Sıkım Ücreti / Hakyağı / Nakit / Banka ...)"""
+    s = oku('frm_CicerCari')
+    for ad, k, v in [('cmbMusteriFiltre', 'Width', 2900), ('Komut3', 'Left', 4800), ('Komut3', 'Width', 1100),
+                     ('btnTumu', 'Left', 8300), ('btnTumu', 'Width', 1000),
+                     ('btnKapat', 'Left', 9400), ('btnKapat', 'Width', 1000),
+                     ('lblBakiye', 'Left', 10600), ('lblBakiye', 'Width', 1400),
+                     ('txtBakiye', 'Left', 12050), ('txtBakiye', 'Width', 1650),
+                     ('lstHareketler', 'Width', 10900), ('lstHareketler', 'ColumnCount', 13),
+                     ('lstHareketler', 'ColumnWidths', '"0;1000;0;1500;600;1200;900;1500;850;1050;1050;1050;0"'),
+                     ('lstBidonlar', 'Left', 11400), ('lstBidonlar', 'Width', 3300),
+                     ('lstBidonlar', 'ColumnWidths', '"0;0;1200;600;800;600"')]:
+        s = ozellik(s, ad, k, v)
+    if 'cmbTurFiltre' not in s:
+        f = g.Form('x', 'x', 100, 100)
+        f.etiket('lblTurFiltre', 'Tür', 6050, 950, 450)
+        f.acilir('cmbTurFiltre', 6500, 850, 1700, 'Tümü;Sıkım Ücreti;Hakyağı;Nakit;Banka;Alım/Satım;Manuel',
+                 sonra='=CariFiltrele()')
+        s = ekle(s, f)
+    yaz('frm_CicerCari', s)
+
+
 # Etiketlerin sığıp sığmadığını raporlar (yalnızca bilgi)
 def etiket_denetimi():
     for fn in sorted(os.listdir(K)):
@@ -122,4 +172,7 @@ if __name__ == '__main__':
     musteri()
     raporlar()
     etiketler()
+    musteri_arama()
+    urun_stok()
+    cari_tur()
     etiket_denetimi()

@@ -778,6 +778,7 @@ Begin Report
             End
         End
         Begin Section
+            CanGrow = NotDefault
             KeepTogether = NotDefault
             Height =6400
             Name ="Detail"
