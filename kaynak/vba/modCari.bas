@@ -7,6 +7,8 @@ Option Explicit
 ' Tüm carilerin hareketleri listelenir; müşteri seçilince o cariye
 ' ait hareketler (borç / alacak / kalan), bidonları ve kart bilgileri
 ' (telefon, TCKN, adres, banka, IBAN) gösterilir.
+' Listede üretimdeki hakyağı kayıtları da (Hakyağı Kg sütununda) yer
+' alır; Tür süzgeci ile yalnızca Hakyağı, Nakit, Banka vb. görülebilir.
 ' Hareket girişi Müşteri, Kasa, Parti ve Alım/Satım ekranlarından yapılır.
 ' =============================================================
 
@@ -20,8 +22,14 @@ Public Function CariFiltrele()
     On Error GoTo Hata
     Dim frm As Form, filtre As String
     Set frm = F()
+    Dim tur As String, w As String
     If Not Bos(frm!cmbMusteriFiltre) Then filtre = " WHERE MusteriID=" & frm!cmbMusteriFiltre
-    frm!lstHareketler.RowSource = "SELECT * FROM qry_CariEkstre" & filtre & " ORDER BY TarihHam, CariHareketID;"
+    ' Tür süzgeci (Sıkım Ücreti / Hakyağı / Nakit / Banka / Alım/Satım / Manuel)
+    If Bos(frm!cmbTurFiltre) Then frm!cmbTurFiltre = "Tümü"
+    tur = Nz(frm!cmbTurFiltre, "Tümü")
+    w = filtre
+    If tur <> "" And tur <> "Tümü" Then w = IIf(w = "", " WHERE ", w & " AND ") & "[Tür]=" & SqlMetin(tur)
+    frm!lstHareketler.RowSource = "SELECT * FROM qry_CariEkstre" & w & " ORDER BY TarihHam, CariHareketID;"
     frm!lstBidonlar.RowSource = "SELECT * FROM qry_BidonListesi" & filtre & ";"
     If Bos(frm!cmbMusteriFiltre) Then
         frm!txtBakiye = Null
@@ -36,6 +44,7 @@ End Function
 
 Public Function CariTumu()
     F().Controls("cmbMusteriFiltre").Value = Null
+    F().Controls("cmbTurFiltre").Value = "Tümü"
     CariFiltrele
 End Function
 

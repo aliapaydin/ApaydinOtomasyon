@@ -1002,8 +1002,8 @@ Begin Form
                     Height =300
                     FontSize =10
                     ForeColor =1520430
-                    Name ="lblBidonDetay"
-                    Caption ="Bidonlar"
+                    Name ="lblKabulAciklama"
+                    Caption ="Açıklama"
                     FontName ="Segoe UI"
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
@@ -1018,8 +1018,7 @@ Begin Form
                     FontSize =10
                     BorderColor =8435888
                     ForeColor =1520430
-                    Name ="txtBidonDetay"
-                    AfterUpdate ="=MalKabulBidonDuzenle()"
+                    Name ="txtKabulAciklama"
                     FontName ="Segoe UI"
                     BackThemeColorIndex =-1
                     BorderThemeColorIndex =-1
@@ -1035,24 +1034,27 @@ Begin Form
                     Height =300
                     FontSize =10
                     ForeColor =1520430
-                    Name ="lblKabulAciklama"
-                    Caption ="Açıklama"
+                    Name ="lblBidonDetay"
+                    Caption ="Bidonlar"
                     FontName ="Segoe UI"
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
                 End
                 Begin TextBox
+                    ScrollBars =2
                     OverlapFlags =85
                     IMESentenceMode =3
                     Left =6800
                     Top =2930
                     Width =3200
-                    Height =330
+                    Height =560
                     FontSize =10
                     BorderColor =8435888
                     ForeColor =1520430
-                    Name ="txtKabulAciklama"
+                    Name ="txtBidonDetay"
+                    AfterUpdate ="=MalKabulBidonDuzenle()"
                     FontName ="Segoe UI"
+                    EnterKeyBehavior = NotDefault
                     BackThemeColorIndex =-1
                     BorderThemeColorIndex =-1
                     ThemeFontIndex =-1

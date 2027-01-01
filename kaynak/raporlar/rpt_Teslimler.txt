@@ -881,9 +881,7 @@ Begin Report
                     GUID = Begin
                         0x3da5d45fc0522a40a29e7cd82ca93a40
                     End
-                    LayoutCachedLeft =40
                     LayoutCachedTop =1450
-                    LayoutCachedWidth =660
                     LayoutCachedHeight =1700
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
@@ -891,9 +889,9 @@ Begin Report
                 Begin Label
                     OverlapFlags =4
                     TextAlign =1
-                    Left =740
+                    Left =660
                     Top =1450
-                    Width =1070
+                    Width =1000
                     Height =250
                     FontSize =8
                     FontWeight =700
@@ -904,9 +902,7 @@ Begin Report
                     GUID = Begin
                         0xd0e0bf7f6709a24b989eb3df9d327fc4
                     End
-                    LayoutCachedLeft =740
                     LayoutCachedTop =1450
-                    LayoutCachedWidth =1810
                     LayoutCachedHeight =1700
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
@@ -914,9 +910,9 @@ Begin Report
                 Begin Label
                     OverlapFlags =4
                     TextAlign =1
-                    Left =1890
+                    Left =1660
                     Top =1450
-                    Width =1920
+                    Width =1800
                     Height =250
                     FontSize =8
                     FontWeight =700
@@ -927,9 +923,7 @@ Begin Report
                     GUID = Begin
                         0xa0077215e4002c4e809d7b49a4daf1ce
                     End
-                    LayoutCachedLeft =1890
                     LayoutCachedTop =1450
-                    LayoutCachedWidth =3810
                     LayoutCachedHeight =1700
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
@@ -937,9 +931,9 @@ Begin Report
                 Begin Label
                     OverlapFlags =4
                     TextAlign =1
-                    Left =3890
+                    Left =3460
                     Top =1450
-                    Width =1670
+                    Width =1500
                     Height =250
                     FontSize =8
                     FontWeight =700
@@ -950,9 +944,7 @@ Begin Report
                     GUID = Begin
                         0x81096bcb659c5d44ab341974fd3f1e62
                     End
-                    LayoutCachedLeft =3890
                     LayoutCachedTop =1450
-                    LayoutCachedWidth =5560
                     LayoutCachedHeight =1700
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
@@ -960,9 +952,9 @@ Begin Report
                 Begin Label
                     OverlapFlags =4
                     TextAlign =1
-                    Left =5640
+                    Left =4960
                     Top =1450
-                    Width =1420
+                    Width =1350
                     Height =250
                     FontSize =8
                     FontWeight =700
@@ -973,9 +965,7 @@ Begin Report
                     GUID = Begin
                         0xd28aa1d2cbf7684382ee491905e5f082
                     End
-                    LayoutCachedLeft =5640
                     LayoutCachedTop =1450
-                    LayoutCachedWidth =7060
                     LayoutCachedHeight =1700
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
@@ -983,9 +973,9 @@ Begin Report
                 Begin Label
                     OverlapFlags =4
                     TextAlign =3
-                    Left =7140
+                    Left =6310
                     Top =1450
-                    Width =1020
+                    Width =1250
                     Height =250
                     FontSize =8
                     FontWeight =700
@@ -996,9 +986,7 @@ Begin Report
                     GUID = Begin
                         0x1cc2b6e2c452cf40bcea24ccc4e7be45
                     End
-                    LayoutCachedLeft =7140
                     LayoutCachedTop =1450
-                    LayoutCachedWidth =8160
                     LayoutCachedHeight =1700
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
@@ -1006,9 +994,9 @@ Begin Report
                 Begin Label
                     OverlapFlags =4
                     TextAlign =3
-                    Left =8240
+                    Left =7560
                     Top =1450
-                    Width =920
+                    Width =1150
                     Height =250
                     FontSize =8
                     FontWeight =700
@@ -1019,9 +1007,7 @@ Begin Report
                     GUID = Begin
                         0x32a6c704ece8fb40aea55300917b6c20
                     End
-                    LayoutCachedLeft =8240
                     LayoutCachedTop =1450
-                    LayoutCachedWidth =9160
                     LayoutCachedHeight =1700
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
@@ -1029,9 +1015,9 @@ Begin Report
                 Begin Label
                     OverlapFlags =4
                     TextAlign =3
-                    Left =9240
+                    Left =8710
                     Top =1450
-                    Width =1220
+                    Width =1350
                     Height =250
                     FontSize =8
                     FontWeight =700
@@ -1042,9 +1028,7 @@ Begin Report
                     GUID = Begin
                         0x091d2de036fcd542b8392b60534471c9
                     End
-                    LayoutCachedLeft =9240
                     LayoutCachedTop =1450
-                    LayoutCachedWidth =10460
                     LayoutCachedHeight =1700
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
@@ -1052,6 +1036,7 @@ Begin Report
             End
         End
         Begin Section
+            CanGrow = NotDefault
             KeepTogether = NotDefault
             Height =270
             Name ="Detail"
@@ -1082,9 +1067,7 @@ Begin Report
                         0x044fec76ecee89418fd0cd448d648ccd
                     End
 
-                    LayoutCachedLeft =40
                     LayoutCachedTop =10
-                    LayoutCachedWidth =660
                     LayoutCachedHeight =260
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
@@ -1095,9 +1078,9 @@ Begin Report
                     TextAlign =1
                     BackStyle =0
                     IMESentenceMode =3
-                    Left =740
+                    Left =660
                     Top =10
-                    Width =1070
+                    Width =1000
                     Height =250
                     FontSize =8
                     TabIndex =1
@@ -1110,22 +1093,21 @@ Begin Report
                         0xb461f05646f84b4eb2e2d37f88d42a03
                     End
 
-                    LayoutCachedLeft =740
                     LayoutCachedTop =10
-                    LayoutCachedWidth =1810
                     LayoutCachedHeight =260
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
                 End
                 Begin TextBox
+                    CanGrow = NotDefault
                     OldBorderStyle =0
                     OverlapFlags =4
                     TextAlign =1
                     BackStyle =0
                     IMESentenceMode =3
-                    Left =1890
+                    Left =1660
                     Top =10
-                    Width =1920
+                    Width =1800
                     Height =250
                     FontSize =8
                     TabIndex =2
@@ -1137,22 +1119,21 @@ Begin Report
                         0xe518a64e94e1b0498e98eb90c13fdb13
                     End
 
-                    LayoutCachedLeft =1890
                     LayoutCachedTop =10
-                    LayoutCachedWidth =3810
                     LayoutCachedHeight =260
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
                 End
                 Begin TextBox
+                    CanGrow = NotDefault
                     OldBorderStyle =0
                     OverlapFlags =4
                     TextAlign =1
                     BackStyle =0
                     IMESentenceMode =3
-                    Left =3890
+                    Left =3460
                     Top =10
-                    Width =1670
+                    Width =1500
                     Height =250
                     FontSize =8
                     TabIndex =3
@@ -1164,22 +1145,21 @@ Begin Report
                         0xff8f476abfe3f84c85eb696f163150a8
                     End
 
-                    LayoutCachedLeft =3890
                     LayoutCachedTop =10
-                    LayoutCachedWidth =5560
                     LayoutCachedHeight =260
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
                 End
                 Begin TextBox
+                    CanGrow = NotDefault
                     OldBorderStyle =0
                     OverlapFlags =4
                     TextAlign =1
                     BackStyle =0
                     IMESentenceMode =3
-                    Left =5640
+                    Left =4960
                     Top =10
-                    Width =1420
+                    Width =1350
                     Height =250
                     FontSize =8
                     TabIndex =4
@@ -1191,9 +1171,7 @@ Begin Report
                         0x929572204344ce4e931514c7915d7c1a
                     End
 
-                    LayoutCachedLeft =5640
                     LayoutCachedTop =10
-                    LayoutCachedWidth =7060
                     LayoutCachedHeight =260
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
@@ -1204,9 +1182,9 @@ Begin Report
                     TextAlign =3
                     BackStyle =0
                     IMESentenceMode =3
-                    Left =7140
+                    Left =6310
                     Top =10
-                    Width =1020
+                    Width =1250
                     Height =250
                     FontSize =8
                     TabIndex =5
@@ -1219,9 +1197,7 @@ Begin Report
                         0x5add7c1725e5274b88fd8013d178c4d1
                     End
 
-                    LayoutCachedLeft =7140
                     LayoutCachedTop =10
-                    LayoutCachedWidth =8160
                     LayoutCachedHeight =260
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
@@ -1232,9 +1208,9 @@ Begin Report
                     TextAlign =3
                     BackStyle =0
                     IMESentenceMode =3
-                    Left =8240
+                    Left =7560
                     Top =10
-                    Width =920
+                    Width =1150
                     Height =250
                     FontSize =8
                     TabIndex =6
@@ -1247,9 +1223,7 @@ Begin Report
                         0x8d6807ec0179e54bbc6437abc78c7cae
                     End
 
-                    LayoutCachedLeft =8240
                     LayoutCachedTop =10
-                    LayoutCachedWidth =9160
                     LayoutCachedHeight =260
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
@@ -1260,9 +1234,9 @@ Begin Report
                     TextAlign =3
                     BackStyle =0
                     IMESentenceMode =3
-                    Left =9240
+                    Left =8710
                     Top =10
-                    Width =1220
+                    Width =1350
                     Height =250
                     FontSize =8
                     TabIndex =7
@@ -1275,9 +1249,7 @@ Begin Report
                         0x613abcd602cf15429d8bab26e22e3624
                     End
 
-                    LayoutCachedLeft =9240
                     LayoutCachedTop =10
-                    LayoutCachedWidth =10460
                     LayoutCachedHeight =260
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
@@ -1345,9 +1317,9 @@ Begin Report
                     TextAlign =3
                     BackStyle =0
                     IMESentenceMode =3
-                    Left =7140
+                    Left =6310
                     Top =90
-                    Width =1020
+                    Width =1250
                     Height =280
                     FontSize =8
                     FontWeight =700
@@ -1361,9 +1333,7 @@ Begin Report
                         0xca05cc9821e237449e20248b2ac20446
                     End
 
-                    LayoutCachedLeft =7140
                     LayoutCachedTop =90
-                    LayoutCachedWidth =8160
                     LayoutCachedHeight =370
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
@@ -1374,9 +1344,9 @@ Begin Report
                     TextAlign =3
                     BackStyle =0
                     IMESentenceMode =3
-                    Left =8240
+                    Left =7560
                     Top =90
-                    Width =920
+                    Width =1150
                     Height =280
                     FontSize =8
                     FontWeight =700
@@ -1390,9 +1360,7 @@ Begin Report
                         0x7518cf0626dd7641aff2beb3dd6b6e11
                     End
 
-                    LayoutCachedLeft =8240
                     LayoutCachedTop =90
-                    LayoutCachedWidth =9160
                     LayoutCachedHeight =370
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1
@@ -1403,9 +1371,9 @@ Begin Report
                     TextAlign =3
                     BackStyle =0
                     IMESentenceMode =3
-                    Left =9240
+                    Left =8710
                     Top =90
-                    Width =1220
+                    Width =1350
                     Height =280
                     FontSize =8
                     FontWeight =700
@@ -1419,9 +1387,7 @@ Begin Report
                         0xe1cedc2c9bedab419be811dc1e174ecc
                     End
 
-                    LayoutCachedLeft =9240
                     LayoutCachedTop =90
-                    LayoutCachedWidth =10460
                     LayoutCachedHeight =370
                     ThemeFontIndex =-1
                     ForeThemeColorIndex =-1

@@ -869,18 +869,20 @@ Begin Form
                 Begin TextBox
                     Locked = NotDefault
                     TabStop = NotDefault
+                    ScrollBars =2
                     OverlapFlags =85
                     IMESentenceMode =3
                     Left =1900
                     Top =3650
                     Width =2600
-                    Height =330
+                    Height =1100
                     FontSize =10
                     BackColor =13691116
                     BorderColor =8435888
                     ForeColor =1520430
                     Name ="txtBidonlar"
                     FontName ="Segoe UI"
+                    EnterKeyBehavior = NotDefault
                     BackThemeColorIndex =-1
                     BorderThemeColorIndex =-1
                     ThemeFontIndex =-1

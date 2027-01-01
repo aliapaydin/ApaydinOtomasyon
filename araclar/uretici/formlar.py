@@ -38,8 +38,9 @@ def mal_kabul():
     f.alanAcilir('Cinsi', 'cmbCinsi', 5300, r[0], 1500, 3200, 'Yağlık Zeytin;Sofralık Zeytin', sinirli=False)
     f.alanAcilir('Özellik', 'cmbOzellik', 5300, r[1], 1500, 3200, 'Dip;Tepe;Karma', sinirli=False)
     f.alanAcilir('Ödeme Tipi', 'cmbOdemeTipi', 5300, r[2], 1500, 3200, 'Hakyağı;Sıkım Ücreti')
-    f.alan('Bidonlar', 'txtBidonDetay', 5300, r[3], 1500, 3200, sonra='=MalKabulBidonDuzenle()')
-    f.alan('Açıklama', 'txtKabulAciklama', 5300, r[4], 1500, 3200)
+    f.alan('Açıklama', 'txtKabulAciklama', 5300, r[3], 1500, 3200)
+    # Uzun bidon listesi sarılarak görünsün (3.7)
+    f.alan('Bidonlar', 'txtBidonDetay', 5300, r[4], 1500, 3200, h=560, cokSatir=True, sonra='=MalKabulBidonDuzenle()')
     # C sütunu
     f.alan('Brüt Kg', 'txtBrut', 10500, r[0], 1800, 1600, sonra='=MalKabulHesapla()', degisince='=MalKabulHesapla()', hiza=3, bicim='General Number')
     f.alan('Dara Kg', 'txtDara', 10500, r[1], 1800, 1600, sonra='=MalKabulHesapla()', degisince='=MalKabulHesapla()', hiza=3, bicim='General Number')
@@ -92,8 +93,9 @@ def uretim():
              genislikler='0;900;2300;1100;1100', listeGen=5500, basliklar=True, sonra='=UretimPartiSecildi()', kalin=True)
     for i, (et, ad) in enumerate([('Müşteri', 'txtMusteri'), ('Kabul Tarihi', 'txtKabulTarihi'),
                                    ('Cinsi / Özellik', 'txtCinsi'), ('Net Zeytin (kg)', 'txtNetZeytin'),
-                                   ('Bidonlar', 'txtBidonlar'), ('Durum', 'txtDurum')]):
-        f.alan(et, ad, 300, r[i + 1], 1700, 3000, salt=True, bicim='#,##0.0 "kg"' if ad == 'txtNetZeytin' else None)
+                                   ('Durum', 'txtDurum'), ('Bidonlar', 'txtBidonlar')]):
+        f.alan(et, ad, 300, r[i + 1], 1700, 3000, salt=True, bicim='#,##0.0 "kg"' if ad == 'txtNetZeytin' else None,
+               h=560 if ad == 'txtBidonlar' else 330, cokSatir=ad == 'txtBidonlar')
     f.alan('Sıkım Tarihi', 'txtSikimTarihi', 5600, r[0], 2250, 2150, bicim='dd\\.mm\\.yyyy')
     f.alan('Çıkan Yağ (kg)', 'txtCikanYag', 5600, r[1], 2250, 2150, sonra='=UretimHesapla()', kalin=True, hiza=3,
            bicim='General Number')
@@ -143,7 +145,8 @@ def teslim():
              genislikler='0;900;2300;1100;1200', listeGen=5600, basliklar=True, sonra='=TeslimPartiSecildi()', kalin=True)
     for i, (et, ad) in enumerate([('Müşteri', 'txtMusteri'), ('Telefon', 'txtTelefon'), ('Kabul Tarihi', 'txtPartiTarihi'),
                                    ('Cinsi / Özellik', 'txtCinsi'), ('Ödeme Tipi', 'txtOdemeTipi'), ('Bidonlar', 'txtBidonlar')]):
-        f.alan(et, ad, 300, rA[i + 1], 1600, 2600, salt=True)
+        f.alan(et, ad, 300, rA[i + 1], 1600, 2600, salt=True,
+               h=1100 if ad == 'txtBidonlar' else 330, cokSatir=ad == 'txtBidonlar')
     rB = satirlar(1250, 9, 400)
     for i, (et, ad) in enumerate([('Gelen Zeytin', 'txtZeytin'), ('Çıkan Yağ', 'txtYag'), ('Randıman', 'txtRandiman'),
                                    ('Hakyağı', 'txtHakyagi'), ('Kalan Net Yağ', 'txtNetYag'), ('Sıkım Ücreti', 'txtUcret'),

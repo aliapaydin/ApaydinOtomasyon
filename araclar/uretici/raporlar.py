@@ -116,5 +116,181 @@ def mal_kabul_fisi():
     print('rpt_MalKabulFisi yazıldı')
 
 
+# ---------------------------------------------------------------
+# 3.7: raporlarda büyük tutarların #### görünmemesi için sütun düzeni
+# ---------------------------------------------------------------
+def _oku(ad):
+    return open(os.path.join(R, ad + '.txt'), encoding='utf-8').read().replace('\r\n', '\n')
+
+
+def _yaz(ad, s):
+    open(os.path.join(R, ad + '.txt'), 'w', encoding='utf-8', newline='').write(s.replace('\n', '\r\n'))
+
+
+_BLOK = re.compile(r' {16}Begin (\w+)\n((?:(?! {16}End\n).*\n)*?) {16}End\n')
+_BOLUM = re.compile(r'^ {8}Begin (\w+)\n', re.M)
+
+
+def _oz(b, k, vars=None):
+    m = re.search(r'\n {20}%s =([^\n]*)' % k, '\n' + b)
+    return m.group(1) if m else vars
+
+
+def _oz_yaz(b, k, v):
+    """Blok içinde özelliği değiştirir (yoksa Name'den önce ekler); konum değişince LayoutCached silinir."""
+    if re.search(r'(^|\n) {20}%s =' % k, b):
+        b = re.sub(r'((?:^|\n) {20}%s =)[^\n]*' % k, lambda m: m.group(1) + str(v), b, count=1)
+    else:
+        b = b.replace(' ' * 20 + 'Name =', ' ' * 20 + '%s =%s\n' % (k, v) + ' ' * 20 + 'Name =', 1)
+    if k in ('Left', 'Top', 'Width', 'Height'):
+        b = re.sub(r'(^|\n) {20}LayoutCached%s =[^\n]*' % k, '', b)
+    return b
+
+
+def _buyusun(b):
+    if 'CanGrow' in b:
+        return b
+    return ' ' * 20 + 'CanGrow = NotDefault\n' + b
+
+
+def _bolum_buyusun(s, bolum='Section'):
+    """Bölüm (varsayılan: ayrıntı) içindeki kontroller büyüdüğünde bölüm de büyüsün."""
+    bas = '        Begin %s\n' % bolum
+    i = s.index(bas) + len(bas)
+    son = s.index('            Begin\n', i)
+    if 'CanGrow' not in s[i:son]:
+        s = s[:i] + '            CanGrow = NotDefault\n' + s[i:]
+    return s
+
+
+def _kontroller(s):
+    """(başlangıç, bitiş, tür, blok, bölüm) listesi"""
+    bolumler = [(m.start(), m.group(1)) for m in _BOLUM.finditer(s)]
+    out = []
+    for m in _BLOK.finditer(s):
+        bol = ''
+        for p, ad in bolumler:
+            if p < m.start():
+                bol = ad
+        out.append((m.start(2), m.end(2), m.group(1), m.group(2), bol))
+    return out
+
+
+def sutun_duzenle(rapor, sutunlar):
+    """sutunlar: [(eskiSol, eskiGen, yeniSol, yeniGen, buyu)]  buyu: ayrıntıda metin sarılsın.
+    Aynı satırdaki (aynı Top) başlık/toplam metinleri sayısal sütunların üstüne taşarsa kısaltılır."""
+    s = _oku(rapor)
+    harita = {(a, b): (c, d, e) for a, b, c, d, e in sutunlar}
+    # Sayısal sütunlar: sarılan metin sütunlarından sonra gelenler
+    metin_son = max([c + d for a, b, c, d, e in sutunlar if e] + [0])
+    sayisal = sorted(c for a, b, c, d, e in sutunlar if c >= metin_son and c > 1000)
+    ilk_sayi = sayisal[0] if sayisal else None
+    parcalar, son, buyuyen = [], 0, False
+    eslesen_top = {}
+    kontroller = _kontroller(s)
+    for a, b, tur, blok, bol in kontroller:
+        sol = int(_oz(blok, 'Left', 0))
+        gen = _oz(blok, 'Width')
+        if gen is not None and (sol, int(gen)) in harita:
+            eslesen_top.setdefault(bol, set()).add(_oz(blok, 'Top', '0'))
+    for a, b, tur, blok, bol in kontroller:
+        sol = int(_oz(blok, 'Left', 0))
+        gen = _oz(blok, 'Width')
+        yeni = blok
+        if gen is not None and (sol, int(gen)) in harita:
+            ns, ng, bu = harita[(sol, int(gen))]
+            yeni = _oz_yaz(_oz_yaz(yeni, 'Left', ns), 'Width', ng)
+            if bu and bol == 'Section' and tur == 'TextBox':
+                yeni = _buyusun(yeni)
+                buyuyen = True
+        elif gen is not None and ilk_sayi and tur in ('TextBox', 'Label') and bol != 'PageFooter' \
+                and _oz(blok, 'Top', '0') in eslesen_top.get(bol, ()) and sol < ilk_sayi < sol + int(gen):
+            yeni = _oz_yaz(yeni, 'Width', ilk_sayi - sol - 80)
+        parcalar.append(s[son:a])
+        parcalar.append(yeni)
+        son = b
+    parcalar.append(s[son:])
+    s = ''.join(parcalar)
+    if buyuyen:
+        s = _bolum_buyusun(s)
+    _yaz(rapor, s)
+    print(rapor, 'sütunları düzenlendi')
+
+
+RAPOR_SUTUNLARI = {
+    'rpt_Uretim': [(40, 620, 40, 620, False), (740, 920, 660, 860, False), (1740, 1820, 1520, 1700, True),
+                   (3640, 1120, 3220, 1250, False), (4840, 1170, 4470, 1250, False), (6090, 970, 5720, 850, False),
+                   (7140, 1070, 6570, 1000, False), (8290, 1020, 7570, 1050, False), (9390, 1170, 8620, 1650, False)],
+    'rpt_Ucretler': [(40, 620, 40, 620, False), (740, 920, 660, 820, False), (1740, 2220, 1480, 1900, True),
+                     (4040, 1020, 3380, 1000, False), (5140, 820, 4380, 1380, False), (6040, 1120, 5760, 1380, False)],
+    'rpt_AlacakBorc': [(40, 2520, 40, 2500, True), (2640, 1420, 2540, 1380, False),
+                       (4140, 1470, 3920, 1600, False), (5690, 1470, 5520, 1640, False)],
+    'rpt_CariEkstre': [(40, 870, 40, 780, False), (990, 470, 820, 480, False), (1540, 1170, 1300, 980, True),
+                       (2790, 1420, 2280, 1000, True), (4290, 870, 3280, 1280, False), (5240, 870, 4560, 1280, False),
+                       (6190, 970, 5840, 1340, False)],
+    'rpt_Kasa': [(40, 870, 40, 780, False), (990, 1420, 820, 1220, True), (2490, 1720, 2040, 1220, True),
+                 (4290, 870, 3260, 1280, False), (5240, 870, 4540, 1280, False), (6190, 970, 5820, 1340, False)],
+    'rpt_StokHareket': [(40, 870, 40, 780, False), (990, 1420, 820, 1300, True), (2490, 470, 2120, 500, False),
+                        (3040, 1320, 2620, 1100, True), (4440, 820, 3720, 1120, False), (5340, 820, 4840, 1120, False),
+                        (6240, 920, 5960, 1200, False)],
+    'rpt_Teslimler': [(40, 620, 40, 620, False), (740, 1070, 660, 1000, False), (1890, 1920, 1660, 1800, True),
+                      (3890, 1670, 3460, 1500, True), (5640, 1420, 4960, 1350, True), (7140, 1020, 6310, 1250, False),
+                      (8240, 920, 7560, 1150, False), (9240, 1220, 8710, 1350, False)],
+}
+
+
+def rapor_sutunlari():
+    for ad, sutunlar in RAPOR_SUTUNLARI.items():
+        sutun_duzenle(ad, sutunlar)
+
+
+# ---------------------------------------------------------------
+# 3.7: fişlerde uzun bidon listesi tam görünsün
+# ---------------------------------------------------------------
+def _kontrol_degistir(s, ad, **oz):
+    for a, b, tur, blok, bol in _kontroller(s):
+        if _oz(blok, 'Name') == q(ad):
+            yeni = blok
+            for k, v in oz.items():
+                yeni = _buyusun(yeni) if k == 'buyu' else _oz_yaz(yeni, k, v)
+            return s[:a] + yeni + s[b:]
+    raise KeyError(ad)
+
+
+def teslim_fisi_bidon():
+    """Bidonlar, Teslim Alan'ın yanından alınıp kendi tam genişlikteki satırına taşınır ve sarılır."""
+    ad = 'rpt_TeslimFisi'
+    s = _oku(ad)
+    if re.search(r'Name ="Text60"\n(?:.*\n)*?', s) and '"Text59"' in s:
+        blok60 = [blok for a, b, t, blok, bol in _kontroller(s) if _oz(blok, 'Name') == '"Text60"'][0]
+        if _oz(blok60, 'Width') == '5950':
+            print(ad, 'zaten düzenli')
+            return
+    KAY = 280
+    # Alttaki kutuları ve imza alanlarını aşağı kaydır
+    parcalar, son = [], 0
+    for a, b, tur, blok, bol in _kontroller(s):
+        if bol == 'Section' and int(_oz(blok, 'Top', 0)) >= 5880:
+            parcalar += [s[son:a], _oz_yaz(blok, 'Top', int(_oz(blok, 'Top', 0)) + KAY)]
+            son = b
+    s = ''.join(parcalar) + s[son:]
+    s = _kontrol_degistir(s, 'Text59', Left=0, Top=5500)
+    s = _kontrol_degistir(s, 'Text60', Left=1250, Top=5500, Width=5950, buyu=True)
+    s = _kontrol_degistir(s, 'Text61', Top=5780)
+    s = _kontrol_degistir(s, 'Text62', Top=5780, Width=5950, buyu=True)
+    s = re.sub(r'(        Begin Section\n(?:.*\n)*?            Height =)\d+', lambda m: m.group(1) + '8060', s, count=1)
+    s = _bolum_buyusun(s)
+    _yaz(ad, s)
+    print(ad, 'bidon satırı düzenlendi')
+
+
+def mal_kabul_fisi_buyu():
+    s = _bolum_buyusun(_oku('rpt_MalKabulFisi'))
+    _yaz('rpt_MalKabulFisi', s)
+
+
 if __name__ == '__main__':
     mal_kabul_fisi()
+    mal_kabul_fisi_buyu()
+    rapor_sutunlari()
+    teslim_fisi_bidon()
